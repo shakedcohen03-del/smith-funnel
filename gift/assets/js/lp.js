@@ -18,8 +18,11 @@
   }
 
   /* ---------- views ---------- */
-  const VIEWS = { '/lp': 'sales', '/lp/thanks': 'quiz', '/lp/video': 'done' };
-  const PATHS = { sales: '/lp', quiz: '/lp/thanks', done: '/lp/video' };
+  // the same page also runs at /join (join.yachadsmith.com, 15.11): no 3-free-months offer, and the CRM is told so
+  const BASE = document.body.dataset.base || '/lp';
+  const OFFER = document.body.dataset.offer === 'off' ? { no_offer: true } : {};
+  const VIEWS = { [BASE]: 'sales', [BASE + '/thanks']: 'quiz', [BASE + '/video']: 'done' };
+  const PATHS = { sales: BASE, quiz: BASE + '/thanks', done: BASE + '/video' };
   function show(name, push) {
     $$('[data-view]').forEach(v => { v.hidden = v.dataset.view !== name; });
     const view = $(`[data-view="${name}"]`);
@@ -55,7 +58,7 @@
     mSubmit.classList.add('is-off'); mSubmit.textContent = 'רגע...';
     Object.assign(lead, { name: $('#m-name').value.trim(), phone: digits($('#m-phone').value) });
     const ev = window.Px.uuid();
-    const r = await window.GiftApi.send({ stage: 'lp', name: lead.name, phone: lead.phone }, ev);
+    const r = await window.GiftApi.send({ stage: 'lp', name: lead.name, phone: lead.phone, ...OFFER }, ev);
     if (!r.ok) return failed(mSubmit, label, r.message);
     window.Px.track('Lead', lead, ev);
     mSubmit.textContent = label;
@@ -129,7 +132,7 @@
     Object.assign(lead, { name: f.name.trim(), phone: digits(f.phone), email: f.email.trim() });
     const quiz = { gender: f.gender, goal: f.goal, kg: f.kg, gym: f.gym, height: f.height, weight: f.weight, tried: f.tried, follow: f.follow, weekend: f.weekend, why: f.why, age: f.age };
     const ev = window.Px.uuid();
-    const r = await window.GiftApi.send({ stage: 'lp_quiz', name: lead.name, phone: lead.phone, email: lead.email, quiz, plan_slug: window.GiftApi.planSlug(quiz) }, ev);
+    const r = await window.GiftApi.send({ stage: 'lp_quiz', name: lead.name, phone: lead.phone, email: lead.email, quiz, plan_slug: window.GiftApi.planSlug(quiz), ...OFFER }, ev);
     if (!r.ok) return failed(submit, label, r.message);
     window.Px.track('CompleteRegistration', lead, ev);
     show('done', true);

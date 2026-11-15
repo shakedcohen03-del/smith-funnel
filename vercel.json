@@ -30,6 +30,17 @@
       ],
       "destination": "/gift",
       "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "join.yachadsmith.com"
+        }
+      ],
+      "destination": "/join",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -64,6 +75,18 @@
     {
       "source": "/lp/video",
       "destination": "/lp/index"
+    },
+    {
+      "source": "/join",
+      "destination": "/join/index"
+    },
+    {
+      "source": "/join/thanks",
+      "destination": "/join/index"
+    },
+    {
+      "source": "/join/video",
+      "destination": "/join/index"
     }
   ],
   "headers": [

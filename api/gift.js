@@ -29,6 +29,8 @@ function buildGift(body) {
   const phone = normalizeIsraeliMobile(body.phone);
   if (!phone) return { error: 'invalid_phone' };
   const payload = { stage, name, phone, tracking: pick(body.tracking, TRACKING_KEYS, 'param') };
+  // /join = the landing page without the 3 free months: the CRM notes it so the rep does not offer them
+  if ((stage === 'lp' || stage === 'lp_quiz') && body.no_offer === true) payload.no_offer = true;
   if (stage === 'quiz' || stage === 'lp_quiz') {
     payload.quiz = pick(body.quiz, QUIZ_KEYS);
     const slug = clip(body.plan_slug, 60);
