@@ -1,7 +1,7 @@
 // SmithFit gym page: monthly deals name, menu, gallery, lead popup, thank-you view with the online coaching offer.
 // Name and phone from the first form live only in memory (no storage), so a reload of /gym/thanks shows empty fields.
 (() => {
-  const SUPPORT_EMAIL = 'support@smithfit.co.il'; // the real address comes with the domain
+  const SUPPORT_EMAIL = 'support@smithfit.company'; // Cloudflare Email Routing forwards it to the owner's inbox
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const mem = { name: '', phone: '' };
@@ -81,9 +81,9 @@
   async function send(form, stage, extra = {}) {
     const name = form.name.value.trim();
     const phone = mobile(form.phone.value);
-    $$('.field', form).forEach((f) => f.classList.remove('bad'));
-    if (name.length < 2) { form.name.closest('.field').classList.add('bad'); showErr(form, 'invalid_name'); form.name.focus(); return null; }
-    if (!phone) { form.phone.closest('.field').classList.add('bad'); showErr(form, 'invalid_phone'); form.phone.focus(); return null; }
+    $$('.field', form).forEach((f) => { f.classList.remove('bad'); $('input, textarea', f).removeAttribute('aria-invalid'); });
+    if (name.length < 2) { form.name.closest('.field').classList.add('bad'); form.name.setAttribute('aria-invalid', 'true'); showErr(form, 'invalid_name'); form.name.focus(); return null; }
+    if (!phone) { form.phone.closest('.field').classList.add('bad'); form.phone.setAttribute('aria-invalid', 'true'); showErr(form, 'invalid_phone'); form.phone.focus(); return null; }
     showErr(form, null);
     const btn = $('button[type="submit"]', form);
     const label = btn.textContent;
@@ -129,7 +129,17 @@
     if (opener) { e.preventDefault(); closeMenu(); openModal(opener.dataset.msg || ''); return; }
     if (e.target.closest('[data-close]')) closeModal();
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+  // keyboard: Esc closes the menu and the popup, Tab stays inside the open popup
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); menuBtn.focus(); }
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    const items = $$('button, input:not(.hp), textarea, a[href]', modal).filter((el) => !el.disabled && el.offsetParent !== null);
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 
   leadForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -159,6 +169,7 @@
     coachForm.phone.value = mem.phone;
     if (push) history.pushState({ v: 'thanks' }, '', `${base}/thanks${location.search}`);
     scrollTo({ top: 0, behavior: 'instant' });
+    if (push) $('#thanks h1').focus({ preventScroll: true });
     document.title = 'תודה! | SmithFit';
   }
   function showHome(push) {
