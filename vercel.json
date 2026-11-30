@@ -10,6 +10,11 @@
   },
   "redirects": [
     {
+      "source": "/about",
+      "destination": "https://smithfit.company/about",
+      "permanent": true
+    },
+    {
       "source": "/",
       "has": [
         {

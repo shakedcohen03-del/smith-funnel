@@ -6,7 +6,8 @@ SMITHFIT is the online weight-loss and fat-loss coaching program of Smith (Mr. S
 
 ## עמודים
 
-- [על סמית' ותוכנית הליווי](https://www.yachadsmith.com/about): מה מקבלים, איך זה עובד, למי זה מתאים, תוצאות של מתאמנים ושאלות נפוצות
+- [האתר הראשי של SMITHFIT: על סמית', תוכנית הליווי, תוצאות ומאמרים](https://smithfit.company)
+- [llms.txt המלא של האתר הראשי](https://smithfit.company/llms.txt)
 - [הליווי של סמית', השארת פרטים לשיחת ייעוץ בחינם](https://www.yachadsmith.com/lp)
 
 ## עובדות
