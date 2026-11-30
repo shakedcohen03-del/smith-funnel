@@ -1,6 +1,8 @@
 // מעקב לממומן: פרמטרים מהכתובת, עוגיות של מטא, ופיקסל. הכל בזיכרון בלבד (בלי localStorage).
 const PIXEL_ID = "1368937164234363";
-const KEYS = ["ref", "ad_id", "adset_id", "campaign_id", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "placement", "site_source_name"];
+const KEYS = ["ref", "ad_id", "adset_id", "campaign_id", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "ttclid", "placement", "site_source_name"];
+// הפיקסל של טיקטוק DC6R56JC77U0CTGD1IG0 נטען ב-<head> (window.ttq). ה-CRM שולח מהשרת את אותו Lead עם אותו event_id,
+// ואחר כך את שיחת המכירה והמכירה
 const firstSeen = Date.now();
 
 // מאקרו של מטא שלא הוחלף ({{ad.id}}) הוא זבל, לא ערך
@@ -42,6 +44,9 @@ export function tracking(extra) {
     fbclid: id,
     fbc: fbc || undefined,
     fbp: cookie("_fbp") || undefined,
+    // טיקטוק: מזהה הקליק מהמודעה, והעוגייה של הפיקסל. לפי ttclid ה-CRM שם את הליד במקור "טיקטוק ממומן"
+    ttclid: params.ttclid,
+    ttp: cookie("_ttp") || undefined,
     utm_source: params.utm_source,
     utm_medium: params.utm_medium,
     utm_campaign: params.utm_campaign,
@@ -92,7 +97,23 @@ export function pixelBoot() {
 let leadSent = false;
 let whatsappSent = false;
 
+const sha256 = async (s) =>
+  [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+// טיקטוק: פרטי ההתאמה מגובבים כאן (מייל באותיות קטנות, נייד ב-+972), ואז Lead עם ה-event_id של מטא
+async function tiktokLead(user, eventID) {
+  if (!pixelOn || !window.ttq) return;
+  try {
+    const id = {};
+    if (user.email) id.email = await sha256(user.email.trim().toLowerCase());
+    if (user.phone) id.phone_number = await sha256("+972" + user.phone.replace(/\D/g, "").replace(/^0/, ""));
+    if (Object.keys(id).length) window.ttq.identify(id);
+  } catch {}
+  window.ttq.track("Lead", {}, { event_id: eventID });
+}
+
 export function pixelLead(user, eventID) {
+  tiktokLead(user, eventID);
   if (!pixelOn || !window.fbq) return;
   const [fn, ...rest] = (user.name || "").trim().toLowerCase().split(/\s+/);
   const am = { country: "il" };
@@ -110,12 +131,17 @@ export function pixelLead(user, eventID) {
 export function pixelWhatsApp() {
   if (!pixelOn || !window.fbq || whatsappSent) return;
   whatsappSent = true;
+  if (window.ttq) {
+    if (!leadSent) window.ttq.track("Lead", { content_name: "whatsapp_click" });
+    window.ttq.track("ClickButton", { content_name: "whatsapp_click" });
+  }
   if (!leadSent) window.fbq("track", "Lead", { content_name: "whatsapp_click" });
   leadSent = true;
   window.fbq("trackCustom", "WhatsAppClick");
 }
 
 export function pixelComplete(eventID) {
+  if (pixelOn && window.ttq) window.ttq.track("CompleteRegistration", {}, { event_id: eventID });
   if (!pixelOn || !window.fbq) return;
   window.fbq("track", "CompleteRegistration", {}, { eventID });
 }

@@ -4,7 +4,7 @@ import { proxy, clip, param, metaId, sessionOf, normalizeIsraeliMobile, EMAIL_RE
 // The form has no questions anymore: total 0 tells the CRM there is no quiz for this lead
 const QUIZ_TOTAL = 0;
 const TRACKING_KEYS = [
-  'fbclid', 'fbc', 'fbp',
+  'fbclid', 'fbc', 'fbp', 'ttclid', 'ttp',
   'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
   'placement', 'site_source_name', 'landing_url', 'lead_event_id',
 ];
