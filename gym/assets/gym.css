@@ -290,8 +290,6 @@ section { padding: 84px 0; }
 .modal__logo { height: 34px; width: auto; margin: 0 auto 12px; display: block; overflow: visible; }
 .modal__head h2 { margin: 0; font-size: 28px; font-weight: 900; line-height: 1.2; }
 .modal__head p { margin: 6px 0 0; color: var(--muted); font-size: 15px; }
-.modal__fine { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
-.modal__fine a { color: var(--green); font-weight: 800; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 

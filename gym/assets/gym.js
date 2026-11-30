@@ -2,7 +2,6 @@
 // Name and phone from the first form live only in memory (no storage), so a reload of /gym/thanks shows empty fields.
 (() => {
   const SUPPORT_EMAIL = 'support@smithfit.co.il'; // the real address comes with the domain
-  const WA = 'https://wa.me/972534822573';
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const mem = { name: '', phone: '' };
@@ -76,7 +75,7 @@
     if (!code) { box.hidden = true; box.textContent = ''; return; }
     box.hidden = false;
     if (ERRORS[code]) { box.textContent = ERRORS[code]; return; }
-    box.innerHTML = `משהו השתבש בשליחה. נסו שוב, או כתבו לנו <a href="${WA}" target="_blank" rel="noopener">בוואטסאפ</a>`;
+    box.textContent = 'משהו השתבש בשליחה. נסו שוב בעוד רגע';
   };
 
   async function send(form, stage, extra = {}) {
