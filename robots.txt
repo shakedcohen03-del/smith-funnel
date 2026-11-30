@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /gift/plan/
+
+Sitemap: https://www.yachadsmith.com/sitemap.xml
