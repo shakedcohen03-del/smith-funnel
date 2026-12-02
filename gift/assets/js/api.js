@@ -2,7 +2,7 @@
 (function () {
   const tracking = {};
   new URLSearchParams(location.search).forEach((v, k) => {
-    if (/^(utm_[a-z]+|fbclid|ref)$/.test(k)) tracking[k] = v.slice(0, 300);
+    if (/^(utm_[a-z]+|fbclid|ttclid|ref)$/.test(k)) tracking[k] = v.slice(0, 300);
   });
   const ERRORS = { invalid_phone: 'מספר הטלפון לא תקין. בדוק/י ונסה/י שוב.', invalid_name: 'צריך למלא שם.', rate_limited: 'יותר מדי ניסיונות. נסה/י שוב בעוד דקה.' };
 
@@ -14,12 +14,16 @@
     return `${sex}-${goal}${gym}-${q.height}-${q.weight}-${q.age}`;
   }
 
+  // TikTok: the pixel cookie _ttp exists only after the pixel loaded, so it is read when sending
+  const ttp = () => { const c = document.cookie.split('; ').find((x) => x.startsWith('_ttp=')); return c ? decodeURIComponent(c.slice(5)).slice(0, 300) : ''; };
+
   async function send(payload, eventId) {
+    const t = { ...tracking, ...(ttp() ? { ttp: ttp() } : {}) };
     try {
       const r = await fetch('/api/gift', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ ...payload, tracking: eventId ? { ...tracking, lead_event_id: eventId } : tracking, website: '' }),
+        body: JSON.stringify({ ...payload, tracking: eventId ? { ...t, lead_event_id: eventId } : t, website: '' }),
       });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.ok) return { ok: true };
