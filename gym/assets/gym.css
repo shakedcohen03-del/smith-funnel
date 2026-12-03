@@ -189,7 +189,7 @@ section { padding: 84px 0; }
 .about { --splat-x: 30%; background: radial-gradient(900px 500px at 85% 20%, rgba(31, 91, 255, .12), transparent 60%), #0a0a0a; padding-top: 120px; }
 .about__grid { display: grid; grid-template-columns: 420px 1fr; gap: 56px; align-items: center; }
 .about__photo { position: relative; }
-.about__photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 22px; box-shadow: 14px 14px 0 var(--gold), 0 30px 60px rgba(0, 0, 0, .6); filter: saturate(.95) contrast(1.05); }
+.about__photo img { width: 100%; height: auto; aspect-ratio: 567 / 423; object-fit: cover; border-radius: 22px; box-shadow: 14px 14px 0 var(--gold), 0 30px 60px rgba(0, 0, 0, .6); filter: saturate(.95) contrast(1.05); }
 .about__tag { position: absolute; bottom: -18px; left: -6px; font-size: 34px; transform: rotate(-7deg); text-shadow: 0 2px 10px #000; }
 .about__text p { margin: 0 0 14px; color: #dedede; }
 .about__text .lead { font-size: 21px; font-weight: 800; color: #fff; }
