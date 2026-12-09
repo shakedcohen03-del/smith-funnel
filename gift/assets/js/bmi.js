@@ -1,7 +1,7 @@
 // BMI gift (bmi.yachadsmith.com, 9.12): 5-step quiz -> name + phone (creates the lead, source "מתנה חינמית BMI") -> the result
 // report -> the AI calorie calculator. One page, 3 views. The personal token lives in the link (?t=), so the result and the
-// calculator open again from WhatsApp or from the home screen; nothing is kept in the browser. Every coaching button goes to
-// join.yachadsmith.com (the main page without the 3 free months), where the CRM moves the lead to "מתנה חינמית BMI תוכנית ליווי".
+// calculator open again from WhatsApp or from the home screen; nothing is kept in the browser. Every coaching button is one tap
+// (owner 9.12: the details are already in the CRM): the lead moves to "מתנה חינמית BMI תוכנית ליווי" and back to ליד חדש.
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -32,11 +32,39 @@
     }
   }
 
-  // every coaching button: the join page, marked so the CRM note says where it came from
-  function joinLinks() {
-    $$('[data-join]').forEach(a => { a.href = `https://join.yachadsmith.com/?utm_source=bmi&utm_medium=gift&utm_campaign=${a.dataset.join}`; });
+  /* ---------- coaching: one tap ---------- */
+  let coached = false;
+  const modal = $('#coach-modal');
+  const openDone = () => { modal.hidden = false; document.body.classList.add('modal-open'); };
+  const closeDone = () => { modal.hidden = true; document.body.classList.remove('modal-open'); };
+  modal.addEventListener('click', e => { if (e.target === modal || e.target.closest('[data-close]')) closeDone(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeDone(); });
+  // after the request every button says so (and opens the confirmation again instead of sending twice)
+  function markCoached() {
+    coached = true;
+    $$('[data-coach]').forEach(b => {
+      b.classList.add('is-asked');
+      const s = b.querySelector('span');
+      if (b.classList.contains('banner')) s.innerHTML = '<strong>ביקשת ליווי אישי</strong>יועץ מהצוות של סמית\' יחזור אליך בקרוב';
+      else s.innerHTML = 'ביקשת ליווי אישי<small>יועץ מהצוות יחזור אליך בקרוב</small>';
+    });
   }
-  joinLinks();
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-coach]');
+    if (!b) return;
+    if (coached) return openDone();
+    if (!token) return show('quiz', true);
+    b.classList.add('is-off');
+    const r = await api({ stage: 'coach', token, from: b.dataset.coach });
+    b.classList.remove('is-off');
+    if (!r.ok) {
+      let p = b.parentElement.querySelector('.form-err');
+      if (!p) { p = document.createElement('p'); p.className = 'form-err'; p.setAttribute('role', 'alert'); b.after(p); }
+      p.textContent = r.message;
+      return;
+    }
+    markCoached(); openDone();
+  });
 
   /* ---------- views ---------- */
   const PATHS = { quiz: '/bmi', result: '/bmi/result', calc: '/bmi/calc' };
@@ -125,7 +153,6 @@
     if (!r.ok || !TOKEN.test(r.token || '')) return failed(submit, label, r.message || 'משהו השתבש. נסה שוב בעוד רגע.');
     if (window.Px) window.Px.track('Lead', lead, ev);
     token = r.token; result = r.result;
-    joinLinks();
     show('result', true);
   });
 
@@ -170,6 +197,7 @@
     const r = await api({ stage: 'status', token });
     if (!r.ok || !r.result) return show('quiz', true);
     result = r.result; renderResult(result);
+    if (r.coached) markCoached();
   }
 
   /* ---------- calculator ---------- */
@@ -179,6 +207,8 @@
     if (!token) return;
     const r = await api({ stage: 'status', token });
     if (!r.ok) { $('#c-nologin').hidden = false; $('#c-shoot').hidden = true; $('#c-home').hidden = true; return; }
+    $('[data-coach="calc-top"]').hidden = false;
+    if (r.coached) markCoached();
     result = r.result || result; scans = r.scans || 0;
     target = result && result.cut;
     if (target) { $('#c-target').hidden = false; $('#c-target').innerHTML = `<svg class="ico"><use href="#i-flame"/></svg>היעד היומי שלך לירידה: <b>${num(target)} קק״ל</b>`; }

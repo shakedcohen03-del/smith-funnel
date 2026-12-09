@@ -39,6 +39,8 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
     <!-- Tabler Icons (MIT) -->
     <symbol id="a-man" viewBox="0 0 24 24"><path d="M10 16v5 M14 16v5 M9 9h6l-1 7h-4z M5 11c1.333 -1.333 2.667 -2 4 -2 M19 11c-1.333 -1.333 -2.667 -2 -4 -2 M12 4m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="a-woman" viewBox="0 0 24 24"><path d="M10 16v5 M14 16v5 M8 16h8l-2 -7h-4z M5 11c1.667 -1.333 3.333 -2 5 -2 M19 11c-1.667 -1.333 -3.333 -2 -5 -2 M12 4m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -172,7 +174,7 @@
       <div class="wrap sec sec--cta">
         <div class="sec__head"><p class="eyebrow">השלב הבא</p><h2 id="r-cta-h">רוצה להגיע לטווח התקין, עם סמית' לצידך?</h2></div>
         <p>תפריט אישי שמתאים לשגרה שלך, אימונים קצרים ללו״ז עמוס, ובקרה צמודה בוואטסאפ. כמעט 4,000 מתאמנים כבר עשו את זה.</p>
-        <a class="btn btn--cta" data-join="result" href="https://join.yachadsmith.com/"><span>לכל הפרטים על הליווי<small>שיחת ייעוץ אישית בחינם</small></span><svg class="ico"><use href="#i-next"/></svg></a>
+        <button class="btn btn--cta" type="button" data-coach="result"><span>אני רוצה ליווי אישי מסמית'<small>לחיצה אחת, ויועץ יחזור אליך</small></span><svg class="ico"><use href="#i-next"/></svg></button>
       </div>
     </section>
   </main>
@@ -187,10 +189,10 @@
   </header>
   <main class="wrap">
     <div class="calc-top">
-      <a class="banner" data-join="calc-top" href="https://join.yachadsmith.com/">
+      <button class="banner" type="button" data-coach="calc-top" hidden>
         <svg class="ico"><use href="#i-flame"/></svg>
         <span><strong>רוצה שסמית' יבנה לך תפריט אישי?</strong>לחץ כאן, ויועץ מהצוות יחזור אליך</span>
-      </a>
+      </button>
       <p class="target" id="c-target" hidden></p>
 
       <div id="c-nologin" hidden>
@@ -219,7 +221,7 @@
       <div class="nudge" id="c-nudge" hidden>
         <strong id="c-nudge-t"></strong>
         <p class="lede">תפריט שבנוי לפי מה שאתה אוהב לאכול, עם כמויות פשוטות, ובלי לספור קלוריות כל ארוחה.</p>
-        <a class="btn" data-join="calc-nudge" href="https://join.yachadsmith.com/"><span>לכל הפרטים על הליווי</span><svg class="ico"><use href="#i-next"/></svg></a>
+        <button class="btn" type="button" data-coach="calc-nudge"><span>אני רוצה ליווי אישי</span><svg class="ico"><use href="#i-next"/></svg></button>
       </div>
 
       <section class="home" id="c-home" hidden>
@@ -247,7 +249,20 @@
 </div>
 
 <div class="dock" id="dock" hidden>
-  <a class="btn btn--gold" data-join="dock" href="https://join.yachadsmith.com/"><span>רוצה ליווי אישי מסמית'?<small>לחץ כאן להשאיר פרטים</small></span><svg class="ico"><use href="#i-next"/></svg></a>
+  <button class="btn btn--gold" type="button" data-coach="dock"><span>רוצה ליווי אישי מסמית'?<small>לחיצה אחת, ויועץ יחזור אליך</small></span><svg class="ico"><use href="#i-next"/></svg></button>
+</div>
+
+<!-- one tap = coaching request: the details are already in the CRM from the quiz -->
+<div class="modal" id="coach-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title" hidden>
+  <div class="modal__card">
+    <button class="modal__x" type="button" data-close aria-label="סגירה"><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="formcard">
+      <h2 id="cm-title"><svg class="ico"><use href="#i-check"/></svg>מעולה, קיבלנו!</h2>
+      <p class="lead">יועץ מהצוות של סמית' יחזור אליך בקרוב, לטלפון שהשארת, לשיחת ייעוץ אישית בחינם.</p>
+      <a class="btn" id="cm-video" href="https://join.yachadsmith.com/?utm_source=bmi&amp;utm_medium=gift&amp;utm_campaign=after-coach"><svg class="ico"><use href="#i-play"/></svg><span>בינתיים, תכיר את הליווי בסרטון של סמית'</span></a>
+      <button class="btn" type="button" data-close style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--pine-d)">חזרה</button>
+    </div>
+  </div>
 </div>
 
 <footer class="foot" id="foot">

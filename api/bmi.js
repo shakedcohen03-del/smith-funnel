@@ -1,6 +1,7 @@
 // POST /api/bmi: the BMI gift (bmi.yachadsmith.com). stage=lead creates the lead in the CRM (source "מתנה חינמית BMI") and
 // hands back the personal token + the result; stage=status reads the result by token (the calculator saved on the home
-// screen); stage=food sends one photo of a plate and gets back what is in it. Server to server like /api/gift (./_lib.js):
+// screen); stage=food sends one photo of a plate and gets back what is in it; stage=coach is the one-tap coaching request.
+// Server to server like /api/gift (./_lib.js):
 // the browser never sees the CRM address or key, and only known fields come back.
 import { readJson, send, clip, param, metaId, normalizeIsraeliMobile, rateLimited, clientIp, honeypotFilled, forward } from './_lib.js';
 
@@ -84,7 +85,14 @@ export default async function handler(req, res) {
     if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
     if (rateLimited('bmi-status:' + ip, 30)) return send(res, 429, { error: 'rate_limited' });
     return upstream(res, { stage: 'status', token }, 8000,
-      (b) => ({ result: pickResult(b.result), gender: clip(b.gender, 10), scans: n(b.scans, 0, 100000) ?? 0 }));
+      (b) => ({ result: pickResult(b.result), gender: clip(b.gender, 10), scans: n(b.scans, 0, 100000) ?? 0, coached: b.coached === true }));
+  }
+
+  // one tap on a coaching button: the CRM moves the lead to "מתנה חינמית BMI תוכנית ליווי" and back to ליד חדש
+  if (body.stage === 'coach') {
+    if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
+    if (rateLimited('bmi-coach:' + ip, 6)) return send(res, 429, { error: 'rate_limited' });
+    return upstream(res, { stage: 'coach', token, from: clip(body.from, 20) }, 10000, () => ({}));
   }
 
   if (body.stage === 'food') {

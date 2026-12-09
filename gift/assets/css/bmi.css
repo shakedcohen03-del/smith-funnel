@@ -24,7 +24,9 @@
 .dock .btn span { display: grid; gap: 1px; line-height: 1.05; }
 .dock .btn small { font-size: 14px; font-weight: 700; opacity: .8; }
 .banner { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(180deg, var(--gold-2), var(--gold)); color: var(--ink); text-decoration: none; box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
+button.banner { width: 100%; border: 0; font: inherit; text-align: start; cursor: pointer; }
 .banner .ico { flex: none; font-size: 26px; }
+.is-asked { animation: none !important; }
 .banner span { display: grid; gap: 2px; font-size: 15px; line-height: 1.35; }
 .banner strong { font-family: var(--display); font-stretch: 82%; font-size: 21px; font-weight: 800; line-height: 1.1; }
 
