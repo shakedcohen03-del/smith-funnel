@@ -6,6 +6,9 @@
   "functions": {
     "api/gift-plan.js": {
       "maxDuration": 60
+    },
+    "api/bmi.js": {
+      "maxDuration": 60
     }
   },
   "redirects": [
@@ -45,6 +48,17 @@
         }
       ],
       "destination": "/join",
+      "permanent": false
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "bmi.yachadsmith.com"
+        }
+      ],
+      "destination": "/bmi",
       "permanent": false
     },
     {
@@ -103,6 +117,18 @@
     {
       "source": "/join/video",
       "destination": "/join/index"
+    },
+    {
+      "source": "/bmi",
+      "destination": "/bmi/index"
+    },
+    {
+      "source": "/bmi/result",
+      "destination": "/bmi/index"
+    },
+    {
+      "source": "/bmi/calc",
+      "destination": "/bmi/index"
     },
     {
       "source": "/gym",
