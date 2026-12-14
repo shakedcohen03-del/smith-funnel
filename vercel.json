@@ -70,7 +70,7 @@
         }
       ],
       "destination": "/gym",
-      "permanent": false
+      "permanent": true
     }
   ],
   "rewrites": [
