@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#021c42">
-<title>SMITHFIT | בדיקת BMI ומחשבון קלוריות בחינם</title>
-<meta name="description" content="בדיקת BMI חכמה בחינם: כמה קילו אתה מעל הטווח התקין, כמה קלוריות אתה שורף ביום, ומחשבון קלוריות שמזהה את האוכל מתמונה.">
-<meta property="og:title" content="כמה קילו אתה באמת צריך להוריד?">
-<meta property="og:description" content="בדיקת BMI חכמה בחינם, ובמתנה: מחשבון קלוריות שמזהה את האוכל מתמונה.">
+<title>האבחון של סמית' | SMITHFIT</title>
+<meta name="description" content="האבחון של סמית': 3 דקות של שאלות, ובסוף דוח אישי שה-AI כותב: מה באמת עוצר אותך, ה-BMI שלך והצעד הראשון. ובמתנה: מחשבון קלוריות שמזהה אוכל מתמונה.">
+<meta property="og:title" content="בוא נגלה כמה אתה קרוב לגוף שתמיד רצית">
+<meta property="og:description" content="האבחון של סמית': דוח אישי שה-AI כותב, ובמתנה מחשבון קלוריות שמזהה אוכל מתמונה.">
 <meta property="og:image" content="https://bmi.yachadsmith.com/gift/assets/img/smith/smith-real-640.webp">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -54,7 +54,7 @@
 </svg>
 
 <!-- ============ VIEW 1: THE QUIZ (/bmi) ============ -->
-<div data-view="quiz" data-title="SMITHFIT | בדיקת BMI ומחשבון קלוריות בחינם">
+<div data-view="quiz" data-title="האבחון של סמית' | SMITHFIT">
   <header class="qtop">
     <div class="qtop__bar">
       <button class="qtop__back" type="button" id="q-back" aria-label="חזרה לשלב הקודם" hidden><svg class="ico"><use href="#i-back"/></svg></button>
@@ -64,89 +64,36 @@
   </header>
 
   <main class="wrap quiz">
+    <!-- the opening screen: a positive, curious promise (the webinar: desire in statements, pain only in questions) -->
+    <template id="q-intro">
+      <img class="hero-smith" src="/gift/assets/img/smith/smith-real-640.webp" alt="סמית', מאמן כושר ותזונה" width="148" height="148">
+      <p class="eyebrow">האבחון של סמית' · AI מותאם אישית</p>
+      <h1 class="h1">בוא נגלה כמה אתה קרוב <u>לגוף שתמיד רצית</u></h1>
+      <p class="lede">3 דקות של שאלות שאף אחד לא שאל אותך, ובסוף דוח אישי: מה באמת עוצר אותך, והצעד הראשון שמתאים לחיים העמוסים שלך.</p>
+      <ul class="bullets">
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>דוח אבחון אישי</b> שה-AI כותב רק בשבילך</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>ה-BMI שלך,</b> הטווח התקין לגובה שלך ואחוז שומן משוער</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>ובמתנה:</b> מחשבון קלוריות שמזהה את האוכל מתמונה</span></li>
+      </ul>
+      <div class="coach"><img src="/gift/assets/img/smith/coach-640.webp" alt="" width="44" height="44"><span><strong>סמית'</strong>, מאמן כושר ותזונה · 11 שנות ניסיון, כמעט 4,000 מתאמנים</span></div>
+    </template>
     <form id="quiz-form" novalidate>
-
-      <section class="step" data-step="gender">
-        <p class="eyebrow">בדיקה חינמית · דקה אחת</p>
-        <h1 class="h1">כמה קילו אתה <u>באמת</u> צריך להוריד?</h1>
-        <p class="lede">בדיקת BMI חכמה שמראה לך בדיוק איפה אתה עומד, ובמתנה: מחשבון קלוריות שמזהה את האוכל מתמונה.</p>
-        <ul class="bullets">
-          <li><svg class="ico"><use href="#i-check"/></svg><span><b>ה-BMI שלך</b> והטווח התקין לגובה שלך</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span><b>כמה קילו אתה מעל</b>, ואחוז שומן משוער</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span><b>כמה קלוריות אתה שורף ביום</b>, וכמה לאכול כדי לרדת</span></li>
-          <li><svg class="ico"><use href="#i-check"/></svg><span><b>מחשבון קלוריות AI:</b> מצלמים את הצלחת ויודעים מה אוכלים</span></li>
-        </ul>
-        <div class="coach"><img src="/gift/assets/img/smith/coach-640.webp" alt="סמית'" width="44" height="44"><span><strong>סמית'</strong>, מאמן כושר ותזונה · 11 שנות ניסיון, כמעט 4,000 מתאמנים</span></div>
-        <p class="q">עם מי אני?</p>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="gender" value="גבר" data-auto><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span><span class="art"><svg><use href="#a-man"/></svg></span><span class="lbl">גבר</span></label>
-          <label class="choice"><input type="radio" name="gender" value="אישה" data-auto><span class="tick"><svg class="ico"><use href="#i-check"/></svg></span><span class="art"><svg><use href="#a-woman"/></svg></span><span class="lbl">אישה</span></label>
-        </div>
-      </section>
-
-      <section class="step" data-step="age" hidden>
-        <p class="eyebrow">שאלה 2 מתוך 5</p>
-        <p class="q">בן כמה אתה?</p>
-        <div class="slider">
-          <div class="slider__top"><label for="age">גיל</label><span class="slider__val" id="age-val">35</span></div>
-          <input type="range" id="age" name="age" min="16" max="80" step="1" value="35" aria-label="גיל">
-          <div class="slider__ends"><span>16</span><span>80</span></div>
-        </div>
-      </section>
-
-      <section class="step" data-step="body" hidden>
-        <p class="eyebrow">שאלה 3 מתוך 5</p>
-        <p class="q">מה הגובה והמשקל שלך?</p>
-        <div class="slider">
-          <div class="slider__top"><label for="height">גובה</label><span class="slider__val" id="height-val">175</span></div>
-          <input type="range" id="height" name="height" min="140" max="220" step="1" value="175" aria-label="גובה בסנטימטרים">
-          <div class="slider__ends"><span>140 ס״מ</span><span>220 ס״מ</span></div>
-        </div>
-        <div class="slider">
-          <div class="slider__top"><label for="weight">משקל</label><span class="slider__val" id="weight-val">85</span></div>
-          <input type="range" id="weight" name="weight" min="40" max="200" step="1" value="85" aria-label="משקל בקילוגרמים">
-          <div class="slider__ends"><span>40 ק״ג</span><span>200 ק״ג</span></div>
-        </div>
-      </section>
-
-      <section class="step" data-step="activity" hidden>
-        <p class="eyebrow">שאלה 4 מתוך 5</p>
-        <p class="q">כמה אתה זז ביום רגיל?</p>
-        <div class="pills">
-          <label class="pill"><input type="radio" name="activity" value="sit" data-auto>יושב רוב היום, כמעט בלי אימונים</label>
-          <label class="pill"><input type="radio" name="activity" value="light" data-auto>הולך קצת, אימון פה ושם</label>
-          <label class="pill"><input type="radio" name="activity" value="train" data-auto>מתאמן 2-3 פעמים בשבוע</label>
-          <label class="pill"><input type="radio" name="activity" value="active" data-auto>מתאמן 4 פעמים בשבוע ומעלה</label>
-        </div>
-      </section>
-
-      <section class="step" data-step="contact" hidden>
-        <p class="eyebrow">שאלה אחרונה</p>
-        <p class="q">התוצאה שלך מוכנה! לאן לשמור אותה?</p>
-        <p class="lede">נשמור לך קישור אישי לתוצאה ולמחשבון הקלוריות.</p>
-        <div class="fields">
-          <input class="field" type="text" name="name" id="q-name" maxlength="20" autocomplete="name" placeholder="איך קוראים לך?" aria-label="איך קוראים לך?">
-          <input class="field" type="tel" name="phone" id="q-phone" inputmode="numeric" autocomplete="tel" placeholder="מה המספר שלך?" aria-label="מה המספר שלך?">
-          <label class="check"><input type="checkbox" name="terms" id="q-terms"><span>אני מאשר/ת שקראתי ואני מסכים/ה <a href="/privacy" target="_blank">למדיניות הפרטיות</a></span></label>
-          <label class="check"><input type="checkbox" name="consent" id="q-consent"><span>אני מאשר/ת לקבל תוכן בחינם שיעזור לי להגיע לגוף שאני רוצה</span></label>
-        </div>
-      </section>
-
+      <div id="q-box"></div>
       <div class="fields" style="margin-top:22px">
-        <button class="btn is-off" type="button" id="q-next"><span>לשלב הבא</span><svg class="ico"><use href="#i-next"/></svg></button>
-        <button class="btn btn--gold is-off" type="submit" id="q-submit" hidden>תראה לי את התוצאה</button>
+        <button class="btn" type="button" id="q-next"><span>לשלב הבא</span><svg class="ico"><use href="#i-next"/></svg></button>
+        <button class="btn btn--gold is-off" type="submit" id="q-submit" hidden>תראה לי את הדוח שלי</button>
       </div>
     </form>
   </main>
 </div>
 
 <!-- ============ VIEW 2: THE RESULT (/bmi/result?t=) ============ -->
-<div data-view="result" data-title="התוצאה שלך | SMITHFIT" hidden>
-  <p class="notice"><svg class="ico"><use href="#i-check"/></svg>הבדיקה שלך מוכנה</p>
+<div data-view="result" data-title="הדוח האישי שלך | SMITHFIT" hidden>
+  <p class="notice"><svg class="ico"><use href="#i-check"/></svg>הדוח שלך מוכן</p>
   <main>
     <section class="wrap quiz">
       <div class="step">
-        <p class="eyebrow">התוצאה שלך</p>
+        <p class="eyebrow" id="r-hello">הדוח האישי שלך</p>
         <h1 class="h1" id="r-title"></h1>
         <div class="bmi">
           <span class="bmi__k">מדד מסת הגוף שלך (BMI)</span>
@@ -158,10 +105,27 @@
         <div class="facts">
           <div><b id="r-range"></b><span>הטווח התקין לגובה שלך</span></div>
           <div class="hot"><b id="r-fat"></b><span>אחוז שומן משוער</span></div>
-          <div><b id="r-tdee"></b><span>קלוריות שאתה שורף ביום</span></div>
+          <div><b id="r-tdee"></b><span>קלוריות ביום לשמור על המשקל</span></div>
           <div class="hot"><b id="r-cut"></b><span>כמה לאכול ביום כדי לרדת</span></div>
         </div>
         <div class="goal" id="r-goal" hidden><strong id="r-goal-t"></strong><p id="r-goal-p"></p></div>
+
+        <!-- the personal diagnosis the AI writes from the answers -->
+        <section class="dx" aria-live="polite">
+          <p class="dx__tag"><svg class="ico"><use href="#i-flame"/></svg>האבחון האישי שלך</p>
+          <div class="dx__wait" id="r-dx-wait"><span class="spin"></span><p>ה-AI קורא את התשובות שלך וכותב לך את הדוח...</p></div>
+          <p class="dx__wait" id="r-dx-fail" hidden>הדוח לוקח יותר זמן מהרגיל. רענן את הדף בעוד דקה, והוא יחכה לך כאן.</p>
+          <div id="r-dx-body" hidden>
+            <h2 class="dx__head" id="r-dx-head"></h2>
+            <p class="dx__text" id="r-dx-text"></p>
+            <p class="dx__sub">מה התשובות שלך מספרות</p>
+            <ul class="bullets" id="r-dx-list"></ul>
+            <div class="dx__box"><b>מה באמת עוצר אותך</b><p id="r-dx-block"></p></div>
+            <div class="dx__box dx__box--gold"><b>הצעד הראשון שלך לשבוע הקרוב</b><p id="r-dx-step"></p></div>
+            <p class="dx__text" id="r-dx-next"></p>
+          </div>
+        </section>
+
         <div class="gift">
           <svg class="ico"><use href="#i-camera"/></svg>
           <p><strong>המתנה שלך: מחשבון קלוריות AI</strong>מצלמים את הצלחת, ותוך שניות יודעים כמה קלוריות וחלבון יש בה</p>
@@ -173,7 +137,11 @@
     <section class="paper">
       <div class="wrap sec sec--cta">
         <div class="sec__head"><p class="eyebrow">השלב הבא</p><h2 id="r-cta-h">רוצה להגיע לטווח התקין, עם סמית' לצידך?</h2></div>
-        <p>תפריט אישי שמתאים לשגרה שלך, אימונים קצרים ללו״ז עמוס, ובקרה צמודה בוואטסאפ. כמעט 4,000 מתאמנים כבר עשו את זה.</p>
+        <p>בשיחת ייעוץ אישית בחינם עוברים יחד על האבחון שלך ובונים את שאר הדרך: תפריט שמתאים לשגרה שלך, אימונים קצרים ללו״ז עמוס, ובקרה צמודה בוואטסאפ.</p>
+        <div class="video video--vert">
+          <div class="video__bar"><span>תכיר את סמית'</span></div>
+          <div class="video__frame vert"><video src="/gift/assets/video/brand.mp4" poster="/gift/assets/video/brand.webp" controls playsinline preload="none"></video></div>
+        </div>
         <button class="btn btn--cta" type="button" data-coach="result"><span>אני רוצה ליווי אישי מסמית'<small>לחיצה אחת, ויועץ יחזור אליך</small></span><svg class="ico"><use href="#i-next"/></svg></button>
       </div>
     </section>

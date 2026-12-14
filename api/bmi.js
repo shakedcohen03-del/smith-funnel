@@ -1,6 +1,7 @@
 // POST /api/bmi: the BMI gift (bmi.yachadsmith.com). stage=lead creates the lead in the CRM (source "מתנה חינמית BMI") and
 // hands back the personal token + the result; stage=status reads the result by token (the calculator saved on the home
-// screen); stage=food sends one photo of a plate and gets back what is in it; stage=coach is the one-tap coaching request.
+// screen); stage=report gets the personal report the AI writes; stage=food sends one photo of a plate and gets back what is
+// in it; stage=coach is the one-tap coaching request.
 // Server to server like /api/gift (./_lib.js):
 // the browser never sees the CRM address or key, and only known fields come back.
 import { readJson, send, clip, param, metaId, normalizeIsraeliMobile, rateLimited, clientIp, honeypotFilled, forward } from './_lib.js';
@@ -8,6 +9,17 @@ import { readJson, send, clip, param, metaId, normalizeIsraeliMobile, rateLimite
 const TOKEN_RE = /^[a-z0-9]{10}$/;
 const TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ttclid', 'ttp', 'ref', 'lead_event_id'];
 const ACTIVITY = ['sit', 'light', 'train', 'active'];
+const WHEN = ['now', 'month', 'later', 'browse'];
+const ANSWER_KEYS = ['dream', 'lose', 'pain', 'sleep', 'food', 'mirror', 'tried', 'why'];
+
+function pickReport(r) {
+  if (!r || typeof r !== 'object') return null;
+  return {
+    headline: clip(r.headline, 160), diagnosis: clip(r.diagnosis, 800), blocker: clip(r.blocker, 400),
+    insights: (Array.isArray(r.insights) ? r.insights : []).slice(0, 3).map((i) => clip(i, 400)).filter(Boolean),
+    first_step: clip(r.first_step, 500), next: clip(r.next, 400),
+  };
+}
 const PASS = new Set(['invalid_name', 'invalid_phone', 'invalid_quiz', 'invalid_token', 'invalid_image', 'quota', 'ai_failed']);
 const IMAGE_BODY = 3 * 1024 * 1024;
 
@@ -71,10 +83,14 @@ export default async function handler(req, res) {
     const phone = normalizeIsraeliMobile(body.phone);
     if (!phone) return send(res, 400, { error: 'invalid_phone' });
     const q = body.quiz && typeof body.quiz === 'object' ? body.quiz : {};
+    const a = q.answers && typeof q.answers === 'object' ? q.answers : {};
+    const answers = {};
+    for (const k of ANSWER_KEYS) { const v = clip(a[k], 120); if (v) answers[k] = v; }
     const quiz = {
       gender: q.gender === 'אישה' ? 'אישה' : q.gender === 'גבר' ? 'גבר' : '',
       age: n(q.age, 14, 90), height: n(q.height, 130, 230), weight: n(q.weight, 35, 300),
       activity: ACTIVITY.includes(q.activity) ? q.activity : '',
+      ...(WHEN.includes(q.when) ? { when: q.when } : {}), answers,
     };
     if (!quiz.gender || !quiz.age || !quiz.height || !quiz.weight || !quiz.activity) return send(res, 400, { error: 'invalid_quiz' });
     return upstream(res, { stage: 'lead', name, phone, quiz, tracking: tracking(body.tracking) }, 12000,
@@ -84,8 +100,17 @@ export default async function handler(req, res) {
   if (body.stage === 'status') {
     if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
     if (rateLimited('bmi-status:' + ip, 30)) return send(res, 429, { error: 'rate_limited' });
-    return upstream(res, { stage: 'status', token }, 8000,
-      (b) => ({ result: pickResult(b.result), gender: clip(b.gender, 10), scans: n(b.scans, 0, 100000) ?? 0, coached: b.coached === true }));
+    return upstream(res, { stage: 'status', token }, 8000, (b) => ({
+      result: pickResult(b.result), gender: clip(b.gender, 10), name: clip(b.name, 40), report: pickReport(b.report),
+      scans: n(b.scans, 0, 100000) ?? 0, coached: b.coached === true,
+    }));
+  }
+
+  // the personal report the AI writes (10-20 seconds the first time, then it is kept in the CRM)
+  if (body.stage === 'report') {
+    if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
+    if (rateLimited('bmi-report:' + ip, 6)) return send(res, 429, { error: 'rate_limited' });
+    return upstream(res, { stage: 'report', token }, 55000, (b) => ({ report: pickReport(b.report) }));
   }
 
   // one tap on a coaching button: the CRM moves the lead to "מתנה חינמית BMI תוכנית ליווי" and back to ליד חדש
