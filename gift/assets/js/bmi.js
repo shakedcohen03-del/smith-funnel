@@ -1,6 +1,6 @@
 // BMI gift (bmi.yachadsmith.com, 9.12; rebuilt 14.12 as "האבחון של סמית'" in the Magic Magnet webinar format): the
-// diagnosis quiz -> phone at the end (creates the lead, source "מתנה חינמית BMI") -> the numbers + the personal report the AI
-// writes -> the AI calorie calculator. One page, 3 views. The personal token lives in the link (?t=), so the result and the
+// diagnosis quiz -> phone at the end (creates the lead, source "מתנה חינמית BMI") -> the numbers (the AI report was taken off
+// the page 16.12, owner) -> the AI calorie calculator. One page, 3 views. The personal token lives in the link (?t=), so the result and the
 // calculator open again from WhatsApp or from the home screen; nothing is kept in the browser. Every coaching button is one tap
 // (owner 9.12: the details are already in the CRM): the lead moves to "מתנה חינמית BMI תוכנית ליווי" and back to ליד חדש.
 (function () {
@@ -112,7 +112,7 @@
     { id: 'why', kind: 'pick', q: 'מה גורם לך להרגיש שהגיע הזמן לשנות?', opts: ['ראיתי תמונה של עצמי ולא אהבתי', 'הבגדים כבר לא נסגרים', 'בדיקות דם או משהו שהרופא אמר', 'אירוע שמתקרב', 'פשוט נמאס לי'] },
     { id: 'when', kind: 'pick', key: true, q: 'מתי היית רוצה להתחיל לראות שינוי?',
       opts: [['now', 'כבר עכשיו, השבוע'], ['month', 'בחודש הקרוב'], ['later', 'בעוד כמה חודשים'], ['browse', 'רק בודק בינתיים', 'רק בודקת בינתיים']] },
-    { id: 'contact', kind: 'contact', q: '{name}, הדוח האישי שלך כמעט מוכן' },
+    { id: 'contact', kind: 'contact', q: '{name}, התוצאה שלך כמעט מוכנה' },
   ];
   const ANSWER_IDS = ['dream', 'lose', 'pain', 'sleep', 'food', 'mirror', 'tried', 'why'];
   const ASKED = Q.filter(s => !['intro', 'contact'].includes(s.kind)).length;
@@ -142,7 +142,7 @@
       `<div class="slider"><div class="slider__top"><label for="${id}">${label}</label><span class="slider__val" id="${id}-val"></span></div>
       <input type="range" id="${id}" data-unit="${unit}" min="${min}" max="${max}" step="1" value="${ans[id]}" aria-label="${label}">
       <div class="slider__ends"><span>${min} ${unit}</span><span>${max} ${unit}</span></div></div>`).join('');
-    return head + `<p class="lede">${she() ? 'השאירי' : 'השאר'} מספר, ונשמור לך קישור אישי לדוח ולמחשבון הקלוריות.</p><div class="fields">
+    return head + `<p class="lede">${she() ? 'השאירי' : 'השאר'} מספר, ונשמור לך קישור אישי לתוצאה ולמחשבון הקלוריות.</p><div class="fields">
       <input class="field" type="tel" id="q-phone" inputmode="numeric" autocomplete="tel" placeholder="מה המספר שלך?" aria-label="מה המספר שלך?" value="${esc(ans.phone || '')}">
       <label class="check"><input type="checkbox" id="q-terms"${ans.terms ? ' checked' : ''}><span>אני מאשר/ת שקראתי ואני מסכים/ה <a href="/privacy" target="_blank">למדיניות הפרטיות</a></span></label>
       <label class="check"><input type="checkbox" id="q-consent"${ans.consent ? ' checked' : ''}><span>אני מאשר/ת לקבל תוכן בחינם שיעזור לי להגיע לגוף שאני רוצה</span></label></div>`;
@@ -205,12 +205,12 @@
     p.textContent = message;
   }
 
-  let result = null, report = null, firstName = '';
+  let result = null, firstName = '';
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (!valid()) return;
     const label = submit.textContent;
-    submit.classList.add('is-off'); submit.textContent = 'בונה לך את הדוח...';
+    submit.classList.add('is-off'); submit.textContent = 'מחשב את התוצאה...';
     const lead = { name: ans.name.trim(), phone: digits(ans.phone) };
     const answers = {};
     ANSWER_IDS.forEach(id => { if (ans[id]) answers[id] = ans[id]; });
@@ -239,7 +239,7 @@
   }
   function renderResult(r) {
     const lv = LEVELS[r.level] || LEVELS.ok, you = she() ? 'את' : 'אתה';
-    $('#r-hello').textContent = firstName ? `${firstName}, הדוח האישי שלך` : 'הדוח האישי שלך';
+    $('#r-hello').textContent = firstName ? `${firstName}, התוצאה שלך` : 'התוצאה שלך';
     $('#r-title').innerHTML = r.over > 0 ? `${you} <u>${r.over} ק״ג</u> מעל הטווח התקין` : r.level === 'under' ? `${you} <u>מתחת</u> לטווח התקין` : `${you} בטווח <u>התקין</u>`;
     $('#r-bmi').textContent = r.bmi.toFixed(1);
     $('#r-bmi').style.color = lv.color;
@@ -265,31 +265,10 @@
       if (!token) return show('quiz', true);
       const r = await api({ stage: 'status', token });
       if (!r.ok || !r.result) return show('quiz', true);
-      result = r.result; report = r.report || null; firstName = r.name || ''; ans.gender = r.gender || ans.gender;
+      result = r.result; firstName = r.name || ''; ans.gender = r.gender || ans.gender;
       if (r.coached) markCoached();
     }
     renderResult(result);
-    loadReport();
-  }
-
-  // the personal report the AI writes (once, then it is kept in the CRM): diagnosis + the first step, not a menu
-  function renderReport(rep) {
-    $('#r-dx-wait').hidden = true;
-    $('#r-dx-body').hidden = false;
-    $('#r-dx-head').textContent = rep.headline;
-    $('#r-dx-text').textContent = rep.diagnosis;
-    $('#r-dx-list').innerHTML = (rep.insights || []).map(i => `<li><svg class="ico"><use href="#i-check"/></svg><span>${esc(i)}</span></li>`).join('');
-    $('#r-dx-block').textContent = rep.blocker;
-    $('#r-dx-step').textContent = rep.first_step;
-    $('#r-dx-next').textContent = rep.next;
-  }
-  async function loadReport(tries = 0) {
-    if (report) return renderReport(report);
-    $('#r-dx-wait').hidden = false; $('#r-dx-body').hidden = true; $('#r-dx-fail').hidden = true;
-    const r = await api({ stage: 'report', token });
-    if (r.ok && r.report) { report = r.report; return renderReport(report); }
-    if (tries < 1) return setTimeout(() => loadReport(tries + 1), 4000);
-    $('#r-dx-wait').hidden = true; $('#r-dx-fail').hidden = false;
   }
 
   /* ---------- calculator ---------- */

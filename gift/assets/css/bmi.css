@@ -8,24 +8,6 @@
 /* the opening screen of the diagnosis */
 .hero-smith { justify-self: center; width: 148px; height: 148px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 4px var(--gold), 0 16px 40px rgba(0, 0, 0, .45); }
 
-/* the personal report the AI writes */
-.dx { display: grid; gap: 14px; padding: 22px 18px; border-radius: 18px; background: var(--paper); color: var(--ink); }
-.dx__tag { margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 800; letter-spacing: .04em; color: var(--gold); }
-.dx__tag .ico { font-size: 18px; }
-.dx__wait { margin: 0; display: grid; justify-items: center; gap: 12px; padding: 18px 6px; text-align: center; font-size: 17px; color: var(--ink-2); }
-.dx__wait p { margin: 0; }
-#r-dx-body { display: grid; gap: 14px; }
-.dx__head { margin: 0; text-align: center; font-family: var(--display); font-stretch: 78%; font-weight: 800; font-size: 30px; line-height: 1.1; color: var(--pine); text-wrap: balance; }
-.dx__text { margin: 0; font-size: 18px; line-height: 1.6; color: var(--ink); }
-.dx__sub { margin: 4px 0 0; font-size: 15px; font-weight: 800; color: var(--ink-2); }
-.dx .bullets li { color: var(--ink); }
-.dx .bullets li .ico { color: var(--gold); }
-.dx__box { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--paper-2); }
-.dx__box b { font-size: 15px; color: var(--ink-2); }
-.dx__box p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--pine); }
-.dx__box--gold { background: var(--pine); }
-.dx__box--gold b { color: var(--gold-2); }
-.dx__box--gold p { color: #fff; }
 .sec--cta .video { width: 100%; }
 
 /* result */
