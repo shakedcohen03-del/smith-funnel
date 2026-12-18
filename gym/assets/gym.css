@@ -170,9 +170,9 @@ section { padding: 84px 0; }
 .gallery__btn { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; color: #fff; }
 .gallery__btn:hover { box-shadow: inset 0 0 0 2px var(--gold); color: var(--gold); }
 .gallery__btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; }
-.gallery__dots { display: flex; gap: 6px; direction: ltr; }
-.gallery__dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .25); transition: width .2s, background .2s; }
-.gallery__dots i.on { width: 22px; background: var(--gold); }
+.gallery__dots { display: flex; gap: 4px; direction: ltr; }
+.gallery__dots i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .25); transition: width .2s, background .2s; }
+.gallery__dots i.on { width: 16px; background: var(--gold); }
 .club__cta { margin-top: 48px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .club__cta p { margin: 0; font-size: clamp(19px, 2.3vw, 24px); font-weight: 700; max-width: 720px; }
 .club__cta strong { color: var(--green); }
