@@ -1,7 +1,7 @@
 // Proof blocks shared by every page: before/after grid, client videos, messages, FAQ, faces row.
 (function () {
-  const RESULTS = ['p4', 't7', 'p6', 'daniel', 'p7', 't1', 't4', 't5', 't2', 't3', 't8', 't6'];
-  const FACES = ['p4', 't7', 'p6', 'daniel', 'p7', 't1', 't4', 't5', 't2'];
+  const RESULTS = ['p4', 't7', 'p6', 'daniel', 'p8', 't1', 't4', 't5', 't2', 't3', 't8', 't6'];
+  const FACES = ['p4', 't7', 'p6', 'daniel', 'p8', 't1', 't4', 't5', 't2'];
   const VIDEOS = [
     { id: 'v2', cap: 'יניב · ירד 12 ק״ג בשלושה חודשים' },
     { id: 'v7', cap: '"ירדתי 20 קילו"' },
