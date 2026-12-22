@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#021c42">
-<title>האבחון של סמית' | SMITHFIT</title>
-<meta name="description" content="האבחון של סמית': 3 דקות של שאלות, ובסוף ה-BMI שלך, כמה קילו אתה מעל הטווח התקין וכמה קלוריות אתה צריך. ובמתנה: מחשבון קלוריות שמזהה אוכל מתמונה.">
-<meta property="og:title" content="בוא נגלה כמה אתה קרוב לגוף שתמיד רצית">
-<meta property="og:description" content="האבחון של סמית': ה-BMI שלך והטווח התקין לגובה שלך, ובמתנה מחשבון קלוריות שמזהה אוכל מתמונה.">
+<title>דוח תקיעות | SMITHFIT</title>
+<meta name="description" content="למה זה לא זז? 3 דקות של שאלות, ובסוף דוח אישי: איפה אתה תקוע, מה כל חודש שעובר גובה ממך ומה הצעד הנכון בשבילך. ובנוסף: ה-BMI שלך ומחשבון קלוריות שמזהה אוכל מתמונה.">
+<meta property="og:title" content="דוח תקיעות: איפה אתה תקוע, ולמה זה לא זז">
+<meta property="og:description" content="3 דקות של שאלות, ובסוף דוח אישי עם הצעד הנכון בשבילך. בחינם.">
 <meta property="og:image" content="https://bmi.yachadsmith.com/gift/assets/img/smith/smith-real-640.webp">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="/gift/assets/css/bmi.css">
 </head>
 <body>
+<p class="demo" id="demo" hidden>הדגמה: הכול אמיתי, רק שלא נשמר ליד</p>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -54,7 +55,7 @@
 </svg>
 
 <!-- ============ VIEW 1: THE QUIZ (/bmi) ============ -->
-<div data-view="quiz" data-title="האבחון של סמית' | SMITHFIT">
+<div data-view="quiz" data-title="דוח תקיעות | SMITHFIT">
   <header class="qtop">
     <div class="qtop__bar">
       <button class="qtop__back" type="button" id="q-back" aria-label="חזרה לשלב הקודם" hidden><svg class="ico"><use href="#i-back"/></svg></button>
@@ -64,37 +65,73 @@
   </header>
 
   <main class="wrap quiz">
-    <!-- the opening screen: a positive, curious promise (the webinar: desire in statements, pain only in questions) -->
+    <!-- the opening screen (owner 22.12): what it is, what they get at the end, and that we will also say "not now" -->
     <template id="q-intro">
       <img class="hero-smith" src="/gift/assets/img/smith/smith-real-640.webp" alt="סמית', מאמן כושר ותזונה" width="148" height="148">
-      <p class="eyebrow">האבחון של סמית' · בחינם</p>
-      <h1 class="h1">בוא נגלה כמה אתה קרוב <u>לגוף שתמיד רצית</u></h1>
-      <p class="lede">3 דקות של שאלות שאף אחד לא שאל אותך, ובסוף תראה בדיוק איפה אתה עומד.</p>
+      <p class="eyebrow">דוח תקיעות · 3 דקות, בחינם</p>
+      <h1 class="h1">איפה אתה <u>תקוע</u>, ולמה זה לא זז?</h1>
+      <p class="lede">כמה שאלות קצרות על המצב שלך היום. תענה בכנות, ובסוף תקבל דוח אישי:</p>
       <ul class="bullets">
-        <li><svg class="ico"><use href="#i-check"/></svg><span><b>ה-BMI שלך,</b> הטווח התקין לגובה שלך ואחוז שומן משוער</span></li>
-        <li><svg class="ico"><use href="#i-check"/></svg><span><b>כמה קלוריות אתה צריך ביום,</b> ותוך כמה זמן אפשר להגיע לטווח התקין</span></li>
-        <li><svg class="ico"><use href="#i-check"/></svg><span><b>ובמתנה:</b> מחשבון קלוריות שמזהה את האוכל מתמונה</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה זיהינו אצלך,</b> ולמה אתה לא מצליח לרדת, לעלות או להתמיד</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה כל חודש שעובר</b> גובה ממך</span></li>
+        <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה הצעד הנכון</b> בשבילך. ואם המסקנה תהיה שליווי לא מתאים לך עכשיו, נגיד לך גם את זה</span></li>
       </ul>
-      <div class="coach"><img src="/gift/assets/img/smith/coach-640.webp" alt="" width="44" height="44"><span><strong>סמית'</strong>, מאמן כושר ותזונה · 11 שנות ניסיון, כמעט 4,000 מתאמנים</span></div>
+      <div class="gift gift--slim">
+        <svg class="ico"><use href="#i-camera"/></svg>
+        <p><strong>ובנוסף, במתנה</strong>ה-BMI שלך, כמה לאכול ביום, ומחשבון קלוריות שמזהה את האוכל מתמונה</p>
+      </div>
+    </template>
+    <template id="q-wait">
+      <div class="waiting" role="status" aria-live="polite">
+        <span class="spin"></span>
+        <p class="q" id="w-line"></p>
+        <button class="btn" type="button" id="w-retry" hidden><span>לנסות שוב</span></button>
+      </div>
     </template>
     <form id="quiz-form" novalidate>
       <div id="q-box"></div>
       <div class="fields" style="margin-top:22px">
-        <button class="btn" type="button" id="q-next"><span>לשלב הבא</span><svg class="ico"><use href="#i-next"/></svg></button>
-        <button class="btn btn--gold is-off" type="submit" id="q-submit" hidden>תראה לי את התוצאה</button>
+        <button class="btn" type="button" id="q-next"><span>לשאלה הבאה</span><svg class="ico"><use href="#i-next"/></svg></button>
+        <p class="form-err" id="q-err" role="alert" hidden></p>
       </div>
     </form>
   </main>
 </div>
 
-<!-- ============ VIEW 2: THE RESULT (/bmi/result?t=) ============ -->
-<div data-view="result" data-title="התוצאה שלך | SMITHFIT" hidden>
-  <p class="notice"><svg class="ico"><use href="#i-check"/></svg>התוצאה שלך מוכנה</p>
+<!-- ============ VIEW 2: THE REPORT (/bmi/result?t=) ============ -->
+<div data-view="result" data-title="הדוח שלך | SMITHFIT" hidden>
+  <p class="notice"><svg class="ico"><use href="#i-check"/></svg>הדוח שלך מוכן</p>
   <main>
-    <section class="wrap quiz">
+    <section class="wrap quiz" id="r-late" hidden>
+      <div class="waiting" role="status"><span class="spin"></span><p class="q">כותבים את הדוח שלך…</p></div>
+    </section>
+    <section class="wrap quiz report" id="r-report" hidden>
+      <p class="eyebrow" id="r-hello">דוח תקיעות</p>
+      <div class="report__head" id="r-head">
+        <h1 class="h1" id="r-stuck"></h1>
+        <ol class="map" id="r-map" aria-label="ארבעת השלבים"></ol>
+        <p class="lede" id="r-why"></p>
+      </div>
+      <article class="card">
+        <h2 id="r-id-h">מה זיהינו אצלך</h2>
+        <p class="card__top" id="r-headline"></p>
+        <p id="r-identified"></p>
+      </article>
+      <article class="card" id="r-cost-box">
+        <h2>מה כל חודש שעובר גובה ממך</h2>
+        <p id="r-cost"></p>
+      </article>
+      <article class="card card--step">
+        <h2 id="r-step-k">הצעד הנכון בשבילך</h2>
+        <p class="card__top" id="r-step-t"></p>
+        <div id="r-step"></div>
+        <div class="card__act" id="r-actions"></div>
+      </article>
+    </section>
+    <section class="wrap quiz" id="r-numbers">
       <div class="step">
-        <p class="eyebrow" id="r-hello">התוצאה שלך</p>
-        <h1 class="h1" id="r-title"></h1>
+        <p class="eyebrow">ובנוסף, המספרים שלך</p>
+        <h2 class="h1 h1--sm" id="r-title"></h2>
         <div class="bmi">
           <span class="bmi__k">מדד מסת הגוף שלך (BMI)</span>
           <div class="bmi__row"><span class="bmi__s" id="r-status"><i></i><span></span></span><span class="bmi__v" id="r-bmi">0</span></div>
@@ -103,10 +140,10 @@
           <p class="bmi__msg" id="r-msg"></p>
         </div>
         <div class="facts">
-          <div><b id="r-range"></b><span>הטווח התקין לגובה שלך</span></div>
+          <div><b id="r-range"></b><span>הטווח התקין לגובה שלך, בק״ג</span></div>
           <div class="hot"><b id="r-fat"></b><span>אחוז שומן משוער</span></div>
           <div><b id="r-tdee"></b><span>קלוריות ביום לשמור על המשקל</span></div>
-          <div class="hot"><b id="r-cut"></b><span>כמה לאכול ביום כדי לרדת</span></div>
+          <div class="hot" id="r-cut-box"><b id="r-cut"></b><span id="r-cut-k">כמה לאכול ביום כדי לרדת</span></div>
         </div>
         <div class="goal" id="r-goal" hidden><strong id="r-goal-t"></strong><p id="r-goal-p"></p></div>
 
@@ -114,14 +151,14 @@
           <svg class="ico"><use href="#i-camera"/></svg>
           <p><strong>המתנה שלך: מחשבון קלוריות AI</strong>מצלמים את הצלחת, ותוך שניות יודעים כמה קלוריות וחלבון יש בה</p>
         </div>
-        <a class="btn btn--line" id="r-calc" href="/bmi/calc"><span>למחשבון הקלוריות שלי</span><svg class="ico"><use href="#i-camera"/></svg></a>
-        <p class="legal">BMI הוא מדד כללי, הוא לא מבדיל בין שריר לשומן. אחוז השומן הוא הערכה לפי הגיל וה-BMI. הבדיקה לא מחליפה ייעוץ רפואי.</p>
+        <a class="btn btn--line" id="r-calc" data-calc href="/bmi/calc"><span>למחשבון הקלוריות שלי</span><svg class="ico"><use href="#i-camera"/></svg></a>
+        <p class="legal">BMI הוא מדד כללי, הוא לא מבדיל בין שריר לשומן. אחוז השומן הוא הערכה לפי הגיל וה-BMI. הדוח לא מחליף ייעוץ רפואי.</p>
       </div>
     </section>
-    <section class="paper">
+    <section class="paper" id="r-cta">
       <div class="wrap sec sec--cta">
-        <div class="sec__head"><p class="eyebrow">השלב הבא</p><h2 id="r-cta-h">רוצה להגיע לטווח התקין, עם סמית' לצידך?</h2></div>
-        <p>בשיחת ייעוץ אישית בחינם עוברים יחד על האבחון שלך ובונים את שאר הדרך: תפריט שמתאים לשגרה שלך, אימונים קצרים ללו״ז עמוס, ובקרה צמודה בוואטסאפ.</p>
+        <div class="sec__head"><p class="eyebrow">השלב הבא</p><h2 id="r-cta-h">רוצה לצאת מהתקיעות, עם סמית' לצידך?</h2></div>
+        <p>בשיחת התאמה אישית ובחינם עוברים יחד על הדוח שלך, ורואים איך נראית הדרך: תפריט שמתאים לשגרה שלך, אימונים קצרים ללו״ז עמוס, ובקרה צמודה בוואטסאפ.</p>
         <div class="video video--vert">
           <div class="video__bar"><span>תכיר את סמית'</span></div>
           <div class="video__frame vert"><video src="/gift/assets/video/brand.mp4" poster="/gift/assets/video/brand.webp" controls playsinline preload="none"></video></div>
@@ -149,9 +186,9 @@
 
       <div id="c-nologin" hidden>
         <div class="nudge">
-          <strong>המחשבון פתוח למי שעשה את בדיקת ה-BMI</strong>
-          <p class="lede">הבדיקה חינמית ולוקחת דקה, ובסופה מקבלים את המחשבון.</p>
-          <a class="btn" href="/bmi"><span>לבדיקה החינמית</span><svg class="ico"><use href="#i-next"/></svg></a>
+          <strong>המחשבון פתוח למי שעשה את דוח התקיעות</strong>
+          <p class="lede">הדוח חינמי ולוקח 3 דקות, ובסופו מקבלים את המחשבון.</p>
+          <a class="btn" href="/bmi"><span>לדוח החינמי</span><svg class="ico"><use href="#i-next"/></svg></a>
         </div>
       </div>
 
@@ -210,7 +247,7 @@
     <button class="modal__x" type="button" data-close aria-label="סגירה"><svg class="ico"><use href="#i-x"/></svg></button>
     <div class="formcard">
       <h2 id="cm-title"><svg class="ico"><use href="#i-check"/></svg>מעולה, קיבלנו!</h2>
-      <p class="lead">יועץ מהצוות של סמית' יחזור אליך בקרוב, לטלפון שהשארת, לשיחת ייעוץ אישית בחינם.</p>
+      <p class="lead">יועץ מהצוות של סמית' יחזור אליך בקרוב, לטלפון שהשארת, לשיחת התאמה אישית ובחינם.</p>
       <a class="btn" id="cm-video" href="https://join.yachadsmith.com/?utm_source=bmi&amp;utm_medium=gift&amp;utm_campaign=after-coach"><svg class="ico"><use href="#i-play"/></svg><span>בינתיים, תכיר את הליווי בסרטון של סמית'</span></a>
       <button class="btn" type="button" data-close style="background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--pine-d)">חזרה</button>
     </div>

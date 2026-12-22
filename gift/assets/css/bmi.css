@@ -1,4 +1,4 @@
-/* BMI gift (bmi.yachadsmith.com): the result report and the AI calorie calculator. On top of site.css, same tokens. */
+/* "דוח תקיעות" (bmi.yachadsmith.com): the quiz, the report and the AI calorie calculator. On top of site.css, same tokens. */
 .lede { margin: 0; text-align: center; font-size: 19px; line-height: 1.5; color: var(--sage-2); text-wrap: balance; }
 .bullets { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .bullets li { display: flex; align-items: flex-start; gap: 10px; font-size: 17px; line-height: 1.45; color: var(--sage-2); }
@@ -9,6 +9,51 @@
 .hero-smith { justify-self: center; width: 148px; height: 148px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 4px var(--gold), 0 16px 40px rgba(0, 0, 0, .45); }
 
 .sec--cta .video { width: 100%; }
+
+.demo { margin: 0; padding: 6px 12px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
+
+/* the quiz */
+.pill--multi::before { border-radius: 5px; }
+.pill--multi:has(input:checked)::before { border: 1.5px solid var(--gold); background: var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23021c42' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.seg__o { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border-radius: 12px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, .035); font-size: 18px; font-weight: 700; cursor: pointer; transition: border-color .2s, background .2s; }
+.seg__o svg { width: 28px; height: 28px; color: var(--sage); }
+.seg__o input { position: absolute; opacity: 0; pointer-events: none; }
+.seg__o:has(input:checked) { border-color: var(--gold); background: rgba(211, 176, 56, .14); }
+.seg__o:has(input:checked) svg { color: var(--gold-2); }
+.seg__o:has(input:focus-visible) { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.waiting { display: grid; justify-items: center; gap: 24px; padding: 90px 0; text-align: center; }
+.waiting .spin { width: 54px; height: 54px; border-width: 5px; }
+
+/* the report */
+.h1--sm { font-size: clamp(27px, 7.4vw, 36px); }
+.report { display: grid; gap: 18px; }
+.report__head { display: grid; gap: 18px; }
+.map { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; margin: 6px 0 0; padding: 0; }
+.map li { position: relative; display: grid; justify-items: center; gap: 8px; font-size: 15px; color: var(--sage); }
+.map li::before { content: ""; position: absolute; top: 14px; inset-inline-end: 50%; width: 100%; height: 2px; background: var(--line-2); }
+.map li:first-child::before { display: none; }
+.map i, .map .ico { position: relative; z-index: 1; box-sizing: border-box; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line-2); background: var(--pine-d); }
+.map .ico { padding: 4px; border-color: var(--pine-3); background: var(--pine-3); color: #fff; }
+.map .done::before, .map .here::before { background: var(--pine-3); }
+.map .here { color: #fff; font-weight: 800; }
+.map .here i { border-color: var(--gold-2); background: var(--gold-2); box-shadow: 0 0 0 6px rgba(211, 176, 56, .28); }
+.card { display: grid; gap: 10px; padding: 20px 18px; border-radius: 16px; background: var(--pine); border: 1px solid var(--line); }
+.card h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--gold-2); }
+.card p { margin: 0; font-size: 18px; line-height: 1.65; color: var(--sage-2); }
+.card .card__top { font-size: 23px; font-weight: 800; line-height: 1.25; color: #fff; text-wrap: balance; }
+.card q { font-weight: 700; color: #fff; quotes: '"' '"'; }
+.card--step { background: var(--paper); border: 0; box-shadow: 0 0 0 3px var(--gold); }
+.card--step h2 { color: #7a6331; }
+.card--step p { color: var(--ink-2); }
+.card--step .card__top, .card--step q { color: var(--ink); }
+.card--step #r-step { display: grid; gap: 12px; }
+.card__act { display: grid; gap: 14px; margin-top: 10px; }
+.card__act .btn span { display: grid; gap: 1px; line-height: 1.1; }
+.card__act .btn small { font-size: 14px; font-weight: 700; opacity: .8; }
+.alt { display: block; justify-self: center; padding: 6px 4px; border: 0; background: none; font: inherit; font-size: 16px; text-align: center; color: var(--ink-2); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.alt small { display: block; font-size: 13px; }
+.facts > :nth-child(3):has(+ [hidden]) { grid-column: 1 / -1; }
 
 /* result */
 .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

@@ -1,7 +1,8 @@
-// POST /api/bmi: the BMI gift (bmi.yachadsmith.com). stage=lead creates the lead in the CRM (source "מתנה חינמית BMI") and
-// hands back the personal token + the result; stage=status reads the result by token (the calculator saved on the home
-// screen); stage=report gets the personal report the AI writes; stage=food sends one photo of a plate and gets back what is
-// in it; stage=coach is the one-tap coaching request.
+// POST /api/bmi: "דוח תקיעות" (bmi.yachadsmith.com). stage=lead creates the lead in the CRM (source "מתנה חינמית BMI") from the
+// details at the start and hands back the personal token; stage=finish saves the answers and returns the numbers and where
+// they are stuck; stage=report gets the personal report; stage=status reads everything by token (the calculator saved on the
+// home screen); stage=food sends one photo of a plate and gets back what is in it; stage=coach is the one-tap coaching request.
+// demo is the owner's preview link: the CRM checks the key, and then nothing is saved.
 // Server to server like /api/gift (./_lib.js):
 // the browser never sees the CRM address or key, and only known fields come back.
 import { readJson, send, clip, param, metaId, normalizeIsraeliMobile, rateLimited, clientIp, honeypotFilled, forward } from './_lib.js';
@@ -9,17 +10,33 @@ import { readJson, send, clip, param, metaId, normalizeIsraeliMobile, rateLimite
 const TOKEN_RE = /^[a-z0-9]{10}$/;
 const TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ttclid', 'ttp', 'ref', 'lead_event_id'];
 const ACTIVITY = ['sit', 'light', 'train', 'active'];
-const WHEN = ['now', 'month', 'later', 'browse'];
-const ANSWER_KEYS = ['dream', 'lose', 'pain', 'sleep', 'food', 'mirror', 'tried', 'why'];
+const KEYS = ['year', 'tried', 'fell', 'way', 'stop', 'chance'];
+const DOORS = ['call', 'self', 'later'], STUCK = ['want', 'decide', 'start', 'keep'];
+const one = (v, list) => (list.includes(v) ? v : null);
 
 function pickReport(r) {
   if (!r || typeof r !== 'object') return null;
+  const step = r.step && typeof r.step === 'object' ? r.step : {};
   return {
-    headline: clip(r.headline, 160), diagnosis: clip(r.diagnosis, 800), blocker: clip(r.blocker, 400),
-    insights: (Array.isArray(r.insights) ? r.insights : []).slice(0, 3).map((i) => clip(i, 400)).filter(Boolean),
-    first_step: clip(r.first_step, 500), next: clip(r.next, 400),
+    headline: clip(r.headline, 160), identified: clip(r.identified, 1200), cost: clip(r.cost, 1200), stuck_why: clip(r.stuck_why, 200), care: r.care === true,
+    step: { title: clip(step.title, 80), body: (Array.isArray(step.body) ? step.body : []).slice(0, 4).map((x) => clip(x, 700)).filter(Boolean) },
   };
 }
+const verdict = (b) => ({ result: pickResult(b.result), door: one(b.door, DOORS), stuck: one(b.stuck, STUCK) });
+
+// the answers go up as keys and two open sentences; the CRM checks them again
+function pickQuiz(raw) {
+  const q = raw && typeof raw === 'object' ? raw : {};
+  const a = q.answers && typeof q.answers === 'object' ? q.answers : {};
+  const answers = { problems: (Array.isArray(a.problems) ? a.problems : []).slice(0, 2).map((x) => clip(x, 20)), pain: clip(a.pain, 300), dream: clip(a.dream, 300), detail: clip(a.detail, 80) };
+  for (const k of KEYS) { const v = clip(a[k], 20); if (v) answers[k] = v; }
+  const quiz = {
+    gender: gender(q.gender), age: n(q.age, 14, 90), height: n(q.height, 130, 230), weight: n(q.weight, 35, 300),
+    activity: ACTIVITY.includes(q.activity) ? q.activity : '', answers,
+  };
+  return quiz.gender && quiz.age && quiz.height && quiz.weight && quiz.activity && answers.problems.length ? quiz : null;
+}
+const gender = (v) => (v === 'אישה' || v === 'גבר' ? v : '');
 const PASS = new Set(['invalid_name', 'invalid_phone', 'invalid_quiz', 'invalid_token', 'invalid_image', 'quota', 'ai_failed']);
 const IMAGE_BODY = 3 * 1024 * 1024;
 
@@ -31,7 +48,7 @@ function pickResult(r) {
   return {
     bmi: n(r.bmi, 5, 120), level: clip(r.level, 10), label: clip(r.label, 30), healthy,
     over: n(r.over, 0, 300), fat: n(r.fat, 0, 80), tdee: n(r.tdee, 0, 10000), cut: n(r.cut, 0, 10000),
-    per_week: n(r.per_week, 0, 5), weeks: n(r.weeks, 0, 2000),
+    per_week: n(r.per_week, 0, 5), weeks: n(r.weeks, 0, 2000), goal: one(r.goal, ['lose', 'gain', 'shape']) || 'lose', target: n(r.target, 0, 10000),
   };
 }
 
@@ -74,6 +91,7 @@ export default async function handler(req, res) {
   try { body = await readJson(req, IMAGE_BODY); } catch (err) { return send(res, err?.status || 400, { error: err?.code || 'invalid_body' }); }
   const ip = clientIp(req);
   const token = clip(body.token, 10);
+  const demo = clip(body.demo, 20) ? { demo: clip(body.demo, 20) } : {};
 
   if (body.stage === 'lead') {
     if (honeypotFilled(body)) return send(res, 200, { ok: true, token: null, result: null });
@@ -82,26 +100,25 @@ export default async function handler(req, res) {
     if (name.length < 2) return send(res, 400, { error: 'invalid_name' });
     const phone = normalizeIsraeliMobile(body.phone);
     if (!phone) return send(res, 400, { error: 'invalid_phone' });
-    const q = body.quiz && typeof body.quiz === 'object' ? body.quiz : {};
-    const a = q.answers && typeof q.answers === 'object' ? q.answers : {};
-    const answers = {};
-    for (const k of ANSWER_KEYS) { const v = clip(a[k], 120); if (v) answers[k] = v; }
-    const quiz = {
-      gender: q.gender === 'אישה' ? 'אישה' : q.gender === 'גבר' ? 'גבר' : '',
-      age: n(q.age, 14, 90), height: n(q.height, 130, 230), weight: n(q.weight, 35, 300),
-      activity: ACTIVITY.includes(q.activity) ? q.activity : '',
-      ...(WHEN.includes(q.when) ? { when: q.when } : {}), answers,
-    };
-    if (!quiz.gender || !quiz.age || !quiz.height || !quiz.weight || !quiz.activity) return send(res, 400, { error: 'invalid_quiz' });
-    return upstream(res, { stage: 'lead', name, phone, quiz, tracking: tracking(body.tracking) }, 12000,
-      (b) => ({ token: TOKEN_RE.test(b.token) ? b.token : null, result: pickResult(b.result) }));
+    const g = gender(body.gender);
+    if (!g) return send(res, 400, { error: 'invalid_quiz' });
+    return upstream(res, { stage: 'lead', name, phone, gender: g, tracking: tracking(body.tracking), ...demo }, 12000,
+      (b) => ({ token: TOKEN_RE.test(b.token) ? b.token : null }));
+  }
+
+  if (body.stage === 'finish') {
+    if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
+    if (rateLimited('bmi-finish:' + ip, 10)) return send(res, 429, { error: 'rate_limited' });
+    const quiz = pickQuiz(body.quiz);
+    if (!quiz) return send(res, 400, { error: 'invalid_quiz' });
+    return upstream(res, { stage: 'finish', token, quiz, ...demo }, 12000, verdict);
   }
 
   if (body.stage === 'status') {
     if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
     if (rateLimited('bmi-status:' + ip, 30)) return send(res, 429, { error: 'rate_limited' });
     return upstream(res, { stage: 'status', token }, 8000, (b) => ({
-      result: pickResult(b.result), gender: clip(b.gender, 10), name: clip(b.name, 40), report: pickReport(b.report),
+      ...verdict(b), gender: clip(b.gender, 10), name: clip(b.name, 40), report: pickReport(b.report),
       scans: n(b.scans, 0, 100000) ?? 0, coached: b.coached === true,
     }));
   }
@@ -110,14 +127,16 @@ export default async function handler(req, res) {
   if (body.stage === 'report') {
     if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
     if (rateLimited('bmi-report:' + ip, 6)) return send(res, 429, { error: 'rate_limited' });
-    return upstream(res, { stage: 'report', token }, 55000, (b) => ({ report: pickReport(b.report) }));
+    // the demo keeps nothing in the CRM, so its answers go up again
+    const extra = demo.demo ? { ...demo, name: clip(body.name, 80), quiz: pickQuiz(body.quiz) } : {};
+    return upstream(res, { stage: 'report', token, ...extra }, 55000, (b) => ({ ...verdict(b), report: pickReport(b.report) }));
   }
 
   // one tap on a coaching button: the CRM moves the lead to "מתנה חינמית BMI תוכנית ליווי" and back to ליד חדש
   if (body.stage === 'coach') {
     if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
     if (rateLimited('bmi-coach:' + ip, 6)) return send(res, 429, { error: 'rate_limited' });
-    return upstream(res, { stage: 'coach', token, from: clip(body.from, 20) }, 10000, () => ({}));
+    return upstream(res, { stage: 'coach', token, from: clip(body.from, 20), ...demo }, 10000, () => ({}));
   }
 
   if (body.stage === 'food') {
@@ -125,7 +144,7 @@ export default async function handler(req, res) {
     if (rateLimited('bmi-food:' + ip, 10)) return send(res, 429, { error: 'rate_limited' });
     const image = typeof body.image === 'string' ? body.image.replace(/^data:image\/\w+;base64,/, '') : '';
     if (!image || image.length > IMAGE_BODY) return send(res, 400, { error: 'invalid_image' });
-    return upstream(res, { stage: 'food', token, image, mime: 'image/jpeg' }, 55000,
+    return upstream(res, { stage: 'food', token, image, mime: 'image/jpeg', ...demo }, 55000,
       (b) => ({ food: pickFood(b.food), scans: n(b.scans, 0, 100000) ?? 0, target: n(b.target, 0, 10000) }));
   }
 
