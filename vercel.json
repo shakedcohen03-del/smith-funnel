@@ -71,6 +71,50 @@
       ],
       "destination": "/gym",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "smithfit.co.il"
+        }
+      ],
+      "destination": "/join",
+      "permanent": false
+    },
+    {
+      "source": "/מדיניות-פרטיות{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "smithfit.co.il"
+        }
+      ],
+      "destination": "/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA-%D7%A4%D7%A8%D7%98%D7%99%D7%95%D7%AA{/}?",
+      "has": [
+        {
+          "type": "host",
+          "value": "smithfit.co.il"
+        }
+      ],
+      "destination": "/privacy",
+      "permanent": false
+    },
+    {
+      "source": "/((?!join|gift/|api/|privacy|accessibility|robots\\.txt|favicon|\\.well-known|%D7%9E%D7%93%D7%99%D7%A0%D7%99%D7%95%D7%AA|מדיניות).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "smithfit.co.il"
+        }
+      ],
+      "destination": "/join",
+      "permanent": false
     }
   ],
   "rewrites": [
