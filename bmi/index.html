@@ -72,17 +72,25 @@
       <h1 class="h1">איפה אתה <u>תקוע</u>, ולמה זה לא זז?</h1>
       <!-- trainees next to Smith on the first screen (Katy 24.12, owner's OK). Filled by ba() in bmi.js -->
       <p class="lede ba-line">רוצה לצאת מהתקיעות, כמו שהם עשו?</p>
-      <div class="ba" data-ba="w2 p4"></div>
+      <div class="ba" data-ba="w1 t7"></div>
       <p class="lede">כמה שאלות קצרות על המצב שלך היום. תענה בכנות, ובסוף תקבל דוח אישי:</p>
       <ul class="bullets">
         <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה זיהינו אצלך,</b> ולמה אתה לא מצליח לרדת, לעלות או להתמיד</span></li>
         <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה כל חודש שעובר</b> גובה ממך</span></li>
         <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה הצעד הנכון</b> בשבילך. ואם המסקנה תהיה שליווי לא מתאים לך עכשיו, נגיד לך גם את זה</span></li>
       </ul>
-      <div class="gift gift--slim">
-        <svg class="ico"><use href="#i-camera"/></svg>
-        <p><strong>ובנוסף, במתנה</strong>ה-BMI שלך, כמה לאכול ביום, ומחשבון קלוריות שמזהה את האוכל מתמונה</p>
+      <!-- a real gift box, not a link: the gift comes only at the end of the quiz (Katy 24.12, owner's OK) -->
+      <div class="gbox">
+        <svg class="gbox__bow" viewBox="0 0 120 58" aria-hidden="true">
+          <path d="M56 44 36 58h12l8-6 8 6h12L64 44Z" fill="#a30f1c"/>
+          <path d="M58 42C40 46 10 48 8 28 6 8 38 2 58 34Z" fill="#d81f2f"/><path d="M62 42c18 4 48 6 50-14C114 8 82 2 62 34Z" fill="#d81f2f"/>
+          <path d="M54 38C42 40 22 40 21 28c-1-11 18-11 33 6Z" fill="#a30f1c"/><path d="M66 38c12 2 32 2 33-10 1-11-18-11-33 6Z" fill="#a30f1c"/>
+          <rect x="50" y="28" width="20" height="20" rx="7" fill="#ee3a49"/>
+        </svg>
+        <div class="gbox__lid"></div>
+        <p class="gbox__body">תמלא את השאלון<br>וקבל מתנה</p>
       </div>
+      <p class="gbox__what">בסוף השאלון תקבל: ה-BMI שלך, כמה לאכול ביום, ומחשבון קלוריות שמזהה את האוכל מתמונה</p>
     </template>
     <template id="q-wait">
       <div class="waiting" role="status" aria-live="polite">
@@ -101,7 +109,7 @@
     <!-- under the button, only on the opening screen -->
     <section class="ba-more" id="q-more" hidden>
       <p class="eyebrow">עוד מתאמנים של סמית'</p>
-      <div class="ba" data-ba="t7 w1 p6 daniel"></div>
+      <div class="ba" data-ba="p4 w2 p6 daniel"></div>
     </section>
   </main>
 </div>

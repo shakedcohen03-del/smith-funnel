@@ -12,6 +12,14 @@
 .ba-more { display: grid; gap: 16px; padding-top: 34px; }
 .ba-more[hidden] { display: none; }
 
+/* the gift on the opening screen: a yellow box with a red ribbon, the text sits on the box itself */
+.gbox { --rib: #d81f2f; --rib-x: 58px; width: 100%; max-width: 330px; justify-self: center; display: grid; padding-top: 46px; position: relative; filter: drop-shadow(0 16px 22px rgba(0, 0, 0, .4)); }
+.gbox__bow { position: absolute; top: 0; left: calc(var(--rib-x) - 60px + 12px); width: 120px; height: 58px; z-index: 1; }
+.gbox__lid { height: 30px; border-radius: 7px; background: linear-gradient(90deg, transparent calc(var(--rib-x) - 2px), var(--rib) 0, var(--rib) calc(var(--rib-x) + 26px), transparent 0), linear-gradient(#ffe27a, #ffcf33); }
+.gbox__body { margin: 0 9px; padding: 20px 14px 22px calc(var(--rib-x) + 26px); border-radius: 0 0 9px 9px; text-align: center; font-family: var(--display); font-size: clamp(21px, 6.9vw, 27px); font-weight: 800; line-height: 1.2; color: var(--ink);
+  background: linear-gradient(rgba(120, 70, 0, .3), transparent 9px), linear-gradient(90deg, transparent calc(var(--rib-x) - 11px), var(--rib) 0, var(--rib) calc(var(--rib-x) + 17px), transparent 0), linear-gradient(#ffd02e, #f7b90f); }
+.gbox__what { margin: -6px 0 0; text-align: center; font-size: 15px; line-height: 1.45; color: var(--sage-2); text-wrap: balance; }
+
 .sec--cta .video { width: 100%; }
 
 .demo { margin: 0; padding: 6px 12px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; }
