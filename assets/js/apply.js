@@ -1,7 +1,9 @@
 // הטופס בדף (#apply): שם, טלפון, מייל ואישור תוכן שיווקי (הגולש מסמן בעצמו), כולם חובה. שולח ליד ל-/api/lead.
-import { attribution, tracking, pixelBoot, pixelLead, pixelWhatsApp, uuid } from "./tracking.js";
+import { attribution, tracking, pixelBoot, pixelLead, pixelWhatsApp, uuid, fromTikTok, TIKTOK_WHATSAPP } from "./tracking.js";
 
 pixelBoot();
+
+if (fromTikTok) document.querySelectorAll('a[href*="wa.me/"]').forEach((a) => { a.href = TIKTOK_WHATSAPP; });
 
 // כפתור הוואטסאפ: האירוע יוצא בלחיצה עצמה, והקישור נפתח כרגיל
 document.addEventListener("click", (e) => {

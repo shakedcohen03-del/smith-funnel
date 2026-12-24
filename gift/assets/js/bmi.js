@@ -136,6 +136,11 @@
   const steps = () => Q.filter(s => !s.if || s.if());
   const ans = { name: '', phone: '', gender: '', problems: [], pain: '', dream: '', age: 35, height: 175, weight: 85 };
   const she = () => ans.gender === 'אישה';
+  // before and after of Smith's trainees, the same card as in proof.js. w = women
+  const ba = ids => ids.split(' ').map(id => `<figure class="ba__card">
+    <div class="ba__pics">${[['before', 'לפני'], ['after', 'אחרי']].map(([k, l]) => `<img src="/gift/assets/img/results/${id}-${k}.webp" loading="lazy" alt="${id[0] === 'w' ? 'מתאמנת' : 'מתאמן'} של סמית', ${l}">`).join('')}</div>
+    <span class="ba__badge">SMITH<b>FIT</b></span>
+    <figcaption class="ba__bar"><span>לפני</span><i class="ba__line"></i><span>אחרי</span></figcaption></figure>`).join('');
   const val = v => (typeof v === 'function' ? v() : v);
   const g = v => (Array.isArray(v) ? (she() ? v[1] ?? v[0] : v[0]) : v);
   // [what is stored, what is shown]: a pick stores its key, a words pick stores the sentence itself
@@ -147,7 +152,7 @@
   let cur = 0;
 
   function stepHtml(s) {
-    if (s.kind === 'intro') return $('#q-intro').innerHTML;
+    if (s.kind === 'intro') return $('#q-intro').innerHTML.replace(/(<div class="ba" data-ba="([^"]+)">)/, (_, tag, ids) => tag + ba(ids));
     if (s.kind === 'wait') return $('#q-wait').innerHTML;
     const asked = steps().filter(x => !['intro', 'details', 'wait'].includes(x.kind));
     const eyebrow = s.kind === 'details' ? 'דוח תקיעות' : `שאלה ${asked.indexOf(s) + 1} מתוך ${asked.length}`;
@@ -191,6 +196,7 @@
     next.classList.toggle('is-off', !valid());
     back.hidden = cur === 0 || s.kind === 'wait';
     progress.hidden = cur === 0;
+    $('#q-more').hidden = cur > 0;
     progress.innerHTML = list.slice(1).map((_, i) => `<span${i < cur ? ' class="on"' : ''}></span>`).join('');
   }
   function go(i) {
@@ -280,6 +286,8 @@
     sync();
   });
 
+  $('#q-more .ba').innerHTML = ba($('#q-more .ba').dataset.ba);
+
   /* ---------- the report ---------- */
   const STAGES = [['want', 'רצון'], ['decide', 'החלטה'], ['start', 'התחלה'], ['keep', 'התמדה']];
   const stuckTitle = at => (at === 'want' ? 'זה עוד <u>לא בוער לך</u>' : `${she() ? 'את תקועה' : 'אתה תקוע'} <u>${{ decide: 'בהחלטה', start: 'בהתחלה', keep: 'בהתמדה' }[at]}</u>`);
@@ -299,6 +307,7 @@
     const { report: r, door, stuck, name } = state, care = !!r?.care;
     $('#r-report').hidden = !r || !door;
     $('#r-numbers').hidden = care; $('#r-cta').hidden = care;
+    $('#r-ba').innerHTML = ba(she() ? 'w2 w1' : 'p4 t7');
     if (!r || !door) return;
     $('#r-hello').textContent = name ? `דוח תקיעות · ${name}` : 'דוח תקיעות';
     $('#r-head').hidden = care;

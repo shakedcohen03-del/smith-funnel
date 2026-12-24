@@ -70,6 +70,9 @@
       <img class="hero-smith" src="/gift/assets/img/smith/smith-real-640.webp" alt="סמית', מאמן כושר ותזונה" width="148" height="148">
       <p class="eyebrow">דוח תקיעות · 3 דקות, בחינם</p>
       <h1 class="h1">איפה אתה <u>תקוע</u>, ולמה זה לא זז?</h1>
+      <!-- trainees next to Smith on the first screen (Katy 24.12, owner's OK). Filled by ba() in bmi.js -->
+      <p class="lede ba-line">רוצה לצאת מהתקיעות, כמו שהם עשו?</p>
+      <div class="ba" data-ba="w2 p4"></div>
       <p class="lede">כמה שאלות קצרות על המצב שלך היום. תענה בכנות, ובסוף תקבל דוח אישי:</p>
       <ul class="bullets">
         <li><svg class="ico"><use href="#i-check"/></svg><span><b>מה זיהינו אצלך,</b> ולמה אתה לא מצליח לרדת, לעלות או להתמיד</span></li>
@@ -95,6 +98,11 @@
         <p class="form-err" id="q-err" role="alert" hidden></p>
       </div>
     </form>
+    <!-- under the button, only on the opening screen -->
+    <section class="ba-more" id="q-more" hidden>
+      <p class="eyebrow">עוד מתאמנים של סמית'</p>
+      <div class="ba" data-ba="t7 w1 p6 daniel"></div>
+    </section>
   </main>
 </div>
 
@@ -158,6 +166,7 @@
     <section class="paper" id="r-cta">
       <div class="wrap sec sec--cta">
         <div class="sec__head"><p class="eyebrow">השלב הבא</p><h2 id="r-cta-h">רוצה לצאת מהתקיעות, עם סמית' לצידך?</h2></div>
+        <div class="ba" id="r-ba"></div>
         <p>בשיחת התאמה אישית ובחינם עוברים יחד על הדוח שלך, ורואים איך נראית הדרך: תפריט שמתאים לשגרה שלך, אימונים קצרים ללו״ז עמוס, ובקרה צמודה בוואטסאפ.</p>
         <div class="video video--vert">
           <div class="video__bar"><span>תכיר את סמית'</span></div>
