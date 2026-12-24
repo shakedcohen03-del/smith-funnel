@@ -21,9 +21,10 @@ const params = (() => {
 })();
 
 // טיקטוק פותח את הדף בתוך האפליקציה. מי שעובר משם לוואטסאפ מגיע לקו המכירות עם משפט שה-CRM מזהה, ונכנס
-// למקור "וואטסאפ מהטיקטוק" (cameFromTikTok ב-CRM). בכפתור הרגיל הוא היה מגיע לטלפון של סמית, בלי ליד ובלי מקור
+// למקור לפיו: ממודעה (ttclid) "וואטסאפ טיקטוק", וכל השאר "טיקטוק" (fromTikTokAd ו-cameFromTikTok ב-CRM). בכפתור הרגיל הוא
+// היה מגיע לטלפון של סמית, בלי ליד ובלי מקור
 export const fromTikTok = !!params.ttclid || /tik ?tok/i.test(`${params.utm_source || ""} ${params.ref || ""}`);
-export const TIKTOK_WHATSAPP = `https://wa.me/972552854148?text=${encodeURIComponent("היי סמית, הגעתי מהטיקטוק ואשמח לשמוע פרטים")}`;
+export const TIKTOK_WHATSAPP = `https://wa.me/972552854148?text=${encodeURIComponent(`היי סמית, הגעתי ${params.ttclid ? "ממודעה בטיקטוק" : "מהטיקטוק"} ואשמח לשמוע פרטים`)}`;
 
 const digitsOnly = (v) => (v && /^\d{6,25}$/.test(v) ? v : undefined);
 const cookie = (n) => {
