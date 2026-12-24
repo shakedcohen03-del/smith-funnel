@@ -337,6 +337,7 @@ body { font-size: 18px; }
 .choice .lbl { font-size: 23px; }
 .bmi__msg { text-align: center; }
 .stop, .thanks__mark { justify-self: center; }
+.thanks > .lead { margin: 0; text-align: center; }
 .gift { justify-content: center; text-align: center; }
 .gift p strong { font-size: 24px; }
 .formcard h2 { justify-content: center; text-align: center; font-size: 32px; }

@@ -4,6 +4,12 @@
   new URLSearchParams(location.search).forEach((v, k) => {
     if (/^(utm_[a-z]+|fbclid|ttclid|ref)$/.test(k)) tracking[k] = v.slice(0, 300);
   });
+  // Where the visitor came from (google.com, chatgpt.com, l.instagram.com...) and the address the page was opened at, for the
+  // lead card in the CRM. The browser may hide the first one. android-app://com.google.android.googlequicksearchbox/ is the Google app
+  let from = '';
+  try { from = new URL(document.referrer).hostname; } catch { /* opened directly */ }
+  if (from && from !== location.hostname) tracking.referrer = from;
+  tracking.page = location.hostname + location.pathname.replace(/\/(thanks|video|offer|result|calc)?\/?$/, '');
   const ERRORS = { invalid_phone: 'מספר הטלפון לא תקין. בדוק/י ונסה/י שוב.', invalid_name: 'צריך למלא שם.', rate_limited: 'יותר מדי ניסיונות. נסה/י שוב בעוד דקה.' };
 
   // /gift/plan/<man|woman>-<weight-loss|mass>[-no-gym]-<height>-<weight>-<age>, the same link the WhatsApp button opens
