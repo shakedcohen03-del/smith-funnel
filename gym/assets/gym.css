@@ -376,6 +376,37 @@ section { padding: 84px 0; }
 .foot__legal a[aria-current] { color: var(--green); }
 .foot__legal + .foot__copy { margin-top: 12px; }
 
+/* ---------- intro training calendar (/gym/book) ---------- */
+.book { min-height: calc(100dvh - var(--head)); padding: 44px 0 90px; background: radial-gradient(800px 400px at 50% 0%, rgba(242, 179, 61, .12), transparent 70%), #070707; }
+.book__head { text-align: center; margin-bottom: 26px; }
+.book__head .kicker { text-align: center; }
+.book__head .h2 { margin-bottom: 8px; }
+.book__lead { margin: 0; text-wrap: balance; color: #dcdcdc; font-size: clamp(17px, 2.2vw, 20px); }
+.book__card { width: min(620px, 100%); margin-inline: auto; padding: 26px 26px 22px; border-radius: 24px; background: linear-gradient(180deg, #151515, #0b0b0b); box-shadow: 0 0 0 1px rgba(242, 179, 61, .35), 0 30px 80px rgba(0, 0, 0, .55); }
+.book__step { padding: 0; }
+.book__step + .book__step { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--line); }
+.book__step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 21px; font-weight: 900; line-height: 1.2; }
+.book__step h2 b { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #0b0b0b; font-size: 16px; }
+.book__month { margin-inline-start: auto; color: var(--gold); font-size: 16px; font-weight: 700; }
+.book__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.cal__name { text-align: center; color: var(--muted); font-size: 14px; font-weight: 700; }
+.slot { min-height: 46px; padding: 4px; border: 0; border-radius: 12px; background: #1c1c1c; color: #fff; font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .14); transition: background .15s, box-shadow .15s; }
+.slot:hover { box-shadow: inset 0 0 0 2px var(--gold); }
+.slot[aria-pressed="true"] { background: var(--gold); color: #0b0b0b; box-shadow: none; }
+.slot[disabled] { background: transparent; color: #6d6d6d; box-shadow: none; cursor: not-allowed; }
+.slot--day { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.slot--day small { font-size: 11px; font-weight: 700; }
+.hours { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: start; }
+.hours + .hours { margin-top: 12px; }
+.hours__part { padding-top: 11px; color: var(--muted); font-size: 15px; font-weight: 700; }
+.hours__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; }
+.visit { width: min(620px, 100%); margin: -12px auto 44px; padding: 26px 24px; text-align: center; border-radius: 24px; background: linear-gradient(180deg, #151515, #0b0b0b); box-shadow: 0 0 0 2px var(--gold), 0 30px 80px rgba(0, 0, 0, .55); }
+.visit__when { margin: 0; color: var(--gold); font-size: clamp(24px, 5vw, 32px); font-weight: 900; line-height: 1.25; text-wrap: balance; }
+.visit__where { margin: 6px 0 16px; font-weight: 700; }
+.visit__list { display: grid; gap: 6px; margin: 0 0 18px; padding: 0; list-style: none; color: #dcdcdc; }
+.visit__list b { color: #fff; }
+
 /* ---------- legal pages (privacy, terms, accessibility) ---------- */
 .legal-top { position: sticky; top: 0; z-index: 50; background: rgba(7, 7, 7, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .legal-top__in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
@@ -537,4 +568,13 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 560px) {
+  .book { padding: 26px 0 70px; }
+  .book__card { padding: 20px 14px 18px; border-radius: 20px; }
+  .cal { gap: 6px; }
+  .book__fields { grid-template-columns: 1fr; }
+  .hours { grid-template-columns: 1fr; gap: 6px; }
+  .hours__part { padding-top: 0; }
+  .hours__list { grid-template-columns: repeat(4, 1fr); gap: 7px; }
 }

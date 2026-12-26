@@ -181,6 +181,10 @@
     {
       "source": "/gym/thanks",
       "destination": "/gym/index"
+    },
+    {
+      "source": "/gym/book",
+      "destination": "/gym/index"
     }
   ],
   "headers": [

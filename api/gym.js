@@ -1,4 +1,5 @@
-// POST /api/gym: the SmithFit gym page (/gym). stage "gym" = the free intro training popup, stage "coaching" = the
+// POST /api/gym: the SmithFit gym page (/gym). stage "gym" = the intro training calendar (visit_date + visit_time, the CRM
+// checks them against the opening hours) or the price/deal popup without a time. stage "coaching" = the
 // thank-you page form for Smith's online coaching. Forwards server to server to the CRM (/api/landing/gym).
 import { proxy, clip, param, normalizeIsraeliMobile } from './_lib.js';
 
@@ -15,6 +16,11 @@ function buildGym(body) {
   const payload = { stage, name, phone };
   const message = clip(body.message, 600);
   if (stage === 'gym' && message) payload.message = message;
+  if (stage === 'gym' && (body.visit_date || body.visit_time)) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.visit_date) || !/^\d{2}:00$/.test(body.visit_time)) return { error: 'invalid_slot' };
+    payload.visit_date = body.visit_date;
+    payload.visit_time = body.visit_time;
+  }
   const src = body.tracking && typeof body.tracking === 'object' && !Array.isArray(body.tracking) ? body.tracking : {};
   const tracking = {};
   for (const key of TRACKING_KEYS) {
