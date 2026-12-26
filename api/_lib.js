@@ -8,7 +8,7 @@ const RATE_MAX = 12;
 const RATE_WINDOW_MS = 60_000;
 
 // Validation codes the upstream may answer with; passed to the browser as is
-const UPSTREAM_CODES = new Set(['invalid_name', 'invalid_phone', 'invalid_email', 'invalid_session']);
+const UPSTREAM_CODES = new Set(['invalid_name', 'invalid_phone', 'invalid_email', 'invalid_session', 'invalid_slot']);
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
