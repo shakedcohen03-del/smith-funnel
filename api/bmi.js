@@ -22,7 +22,8 @@ function pickReport(r) {
     step: { title: clip(step.title, 80), body: (Array.isArray(step.body) ? step.body : []).slice(0, 4).map((x) => clip(x, 700)).filter(Boolean) },
   };
 }
-const verdict = (b) => ({ result: pickResult(b.result), door: one(b.door, DOORS), stuck: one(b.stuck, STUCK) });
+// minor: under 18 (owner 26.12). They get the report, the page hides every coaching button
+const verdict = (b) => ({ result: pickResult(b.result), door: one(b.door, DOORS), stuck: one(b.stuck, STUCK), ...(b.minor === true ? { minor: true } : {}) });
 
 // the answers go up as keys and two open sentences; the CRM checks them again
 function pickQuiz(raw) {
@@ -31,13 +32,13 @@ function pickQuiz(raw) {
   const answers = { problems: (Array.isArray(a.problems) ? a.problems : []).slice(0, 2).map((x) => clip(x, 20)), pain: clip(a.pain, 300), dream: clip(a.dream, 300), detail: clip(a.detail, 80) };
   for (const k of KEYS) { const v = clip(a[k], 20); if (v) answers[k] = v; }
   const quiz = {
-    gender: gender(q.gender), age: n(q.age, 14, 90), height: n(q.height, 130, 230), weight: n(q.weight, 35, 300),
+    gender: gender(q.gender), age: n(q.age, 10, 90), height: n(q.height, 130, 230), weight: n(q.weight, 35, 300),
     activity: ACTIVITY.includes(q.activity) ? q.activity : '', answers,
   };
   return quiz.gender && quiz.age && quiz.height && quiz.weight && quiz.activity && answers.problems.length ? quiz : null;
 }
 const gender = (v) => (v === 'אישה' || v === 'גבר' ? v : '');
-const PASS = new Set(['invalid_name', 'invalid_phone', 'invalid_quiz', 'invalid_token', 'invalid_image', 'quota', 'ai_failed']);
+const PASS = new Set(['invalid_name', 'invalid_phone', 'invalid_quiz', 'invalid_token', 'invalid_image', 'quota', 'ai_failed', 'minor']);
 const IMAGE_BODY = 3 * 1024 * 1024;
 
 const n = (v, lo, hi) => { const x = Number(v); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
@@ -102,7 +103,8 @@ export default async function handler(req, res) {
     if (!phone) return send(res, 400, { error: 'invalid_phone' });
     const g = gender(body.gender);
     if (!g) return send(res, 400, { error: 'invalid_quiz' });
-    return upstream(res, { stage: 'lead', name, phone, gender: g, tracking: tracking(body.tracking), ...demo }, 12000,
+    const age = n(body.age, 10, 90); // from the details step, so a child never reaches the reps as a new lead
+    return upstream(res, { stage: 'lead', name, phone, gender: g, ...(age ? { age } : {}), tracking: tracking(body.tracking), ...demo }, 12000,
       (b) => ({ token: TOKEN_RE.test(b.token) ? b.token : null }));
   }
 

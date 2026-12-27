@@ -13,6 +13,8 @@
     w: Number(m[5] || q.get('w')) || (V.male ? 85 : 68),
     a: Number(m[6] || q.get('a')) || 30,
   };
+  // under 18 (owner 26.12): the free plan as it is, with no way to ask for coaching
+  const kid = person.a < 18;
   const ico = id => `<svg class="ico" aria-hidden="true"><use href="#${id}"/></svg>`;
   const words = { who: V.male ? 'לגברים' : 'לנשים', goal: V.cut ? 'חיטוב' : 'מסה', place: V.gym ? 'עם חדר כושר' : 'בלי חדר כושר' };
   const chip = `${V.male ? 'גבר' : 'אישה'} · ${words.goal} · ${V.gym ? 'חדר כושר' : 'אימון בבית'}`;
@@ -50,6 +52,15 @@
     </form>`;
   }
 
+  function kidBox() {
+    const g = (m, f) => (V.male ? m : f);
+    return `<div class="formcard todo"><h2>איך משתמשים בזה</h2>
+      <p><strong>אימונים:</strong> לפי התוכנית, עם יום מנוחה בין אימון לאימון. קודם ${g('תלמד', 'תלמדי')} לעשות כל תרגיל נכון, ורק אחר כך ${g('תוסיף', 'תוסיפי')} משקל.</p>
+      <p><strong>אוכל:</strong> ${g('תשתמש', 'תשתמשי')} בתפריט כדי לבחור ארוחות מסודרות עם חלבון. בלי דיאטות ובלי לדלג על ארוחות, הגוף שלך עוד גדל.</p>
+      <p><strong>לפני שמתחילים:</strong> ${g('תראה', 'תראי')} את התוכנית להורים. משהו כואב? ${g('תעצור ותגיד', 'תעצרי ותגידי')} להם.</p>
+      <p>הליווי האישי של סמית' הוא מגיל 18.</p></div>`;
+  }
+
   function viewPlan() {
     document.title = `תוכנית ${words.goal} ${words.who} ${words.place} | SMITHFIT`;
     const qs = location.search;
@@ -60,9 +71,9 @@
       <div class="coach"><img src="/gift/assets/img/smith/coach-640.webp" alt="סמית'" width="44" height="44"><span><strong>הצוות של סמית'</strong> · התפריט והאימונים נבנו לפי התשובות שלך בשאלון. מתחילים היום.</span></div>
       <a class="doclink" href="/api/gift-pdf?slug=${encodeURIComponent(fetchSlug)}${V.token ? `&t=${V.token}` : ''}" target="_blank" rel="noopener"><span class="doclink__ico">${ico('i-menu')}</span><span><strong>להורדת תפריט ה${words.goal} ${words.who}</strong>קובץ PDF, הקלוריות שלך כבר מחושבות בעמוד הראשון</span>${ico('i-next')}</a>
       <a class="doclink" href="/api/gift-pdf?kind=training&slug=${encodeURIComponent(fetchSlug)}${V.token ? `&t=${V.token}` : ''}" target="_blank" rel="noopener"><span class="doclink__ico">${ico('i-train')}</span><span><strong>להורדת תוכנית האימון ${words.who} ${words.place}</strong>קובץ PDF, ${V.gym ? '3 אימונים בשבוע בחדר הכושר' : '3 אימונים בשבוע בבית, במשקל גוף'}</span>${ico('i-next')}</a>
-      ${offerForm()}
+      ${kid ? kidBox() : offerForm()}
     </main>`;
-    bindOffer();
+    if (!kid) bindOffer();
   }
 
   const backBar = () => `<p class="notice"><a class="notice__back" href="${V.slug}${location.search}">${ico('i-back')}חזרה לתוכנית</a></p>`;
@@ -106,7 +117,7 @@
         <div><b>${m.carbs ?? t.carb}</b><span>גרם פחמימה</span></div>
         <div><b>${m.fat || t.fat}</b><span>גרם שומן</span></div>
       </div>
-      <p class="doc__note">הגוף שלך שורף כ-${num(t.tdee)} קלוריות ביום. ${V.cut ? 'לחיטוב מורידים 25%' : 'לעלייה במסה מוסיפים 20%'}, וחלבון של כ-${(Number(m.protein || t.prot) / person.w).toFixed(1)} גרם לכל ק״ג גוף.</p>
+      <p class="doc__note">הגוף שלך שורף כ-${num(t.tdee)} קלוריות ביום. ${V.cut ? (kid ? 'בגיל שלך לא מורידים מהן, כי הגוף עוד גדל' : 'לחיטוב מורידים 25%') : 'לעלייה במסה מוסיפים 20%'}, וחלבון של כ-${(Number(m.protein || t.prot) / person.w).toFixed(1)} גרם לכל ק״ג גוף.</p>
       ${d.menu.meals.map(mealCard).join('')}
       ${notesHtml(d.menu.notes)}
       <p class="doc__legal">התפריט נבנה אוטומטית לפי הנתונים שמילאת, ואינו מותאם להעדפות, למצב רפואי או לרגישויות. אינו מהווה ייעוץ רפואי או תזונתי.</p>
@@ -132,6 +143,7 @@
   }
 
   function ctaBlock() {
+    if (kid) return '';
     return `<div class="doc__cta"><div class="gift"><svg class="ico"><use href="#i-gift"/></svg><b dir="ltr">+3</b><p><strong>חודשי ליווי מתנה</strong>בליווי המלא התפריט והאימונים נבנים אישית בשבילך, עם בקרה כל שבוע.</p></div>
       <a class="btn" href="${V.slug}${location.search}#form">לשיחת התאמה ו-3 חודשים מתנה${ico('i-next')}</a></div>`;
   }

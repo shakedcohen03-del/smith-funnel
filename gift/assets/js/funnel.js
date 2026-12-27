@@ -123,9 +123,17 @@
     const f = new FormData(form);
     Object.assign(lead, Object.fromEntries(f.entries()), { phone: digits(f.get('phone')) });
     const quiz = { gender: lead.gender, goal: lead.goal, gym: lead.gym, height: lead.height, weight: lead.weight, age: lead.age, status: lead.status || '', why: lead.why };
-    const ev = window.Px.uuid();
+    // under 18 (owner 26.12): the plan is sent as usual, with no offer, and the ad networks do not learn from a child
+    const kid = age() < 18;
+    const ev = kid ? '' : window.Px.uuid();
     const r = await window.GiftApi.send({ stage: 'quiz', name: lead.name, phone: lead.phone, quiz, plan_slug: window.GiftApi.planSlug(quiz) }, ev);
     if (!r.ok) return failed(submit, label, r.message);
+    if (kid) {
+      const she = lead.gender === 'אישה';
+      $$('[data-view="young"] [data-m]').forEach(el => { el.textContent = she ? el.dataset.f : el.dataset.m; });
+      $('#y-plan').href = '/gift/plan/' + window.GiftApi.planSlug(quiz);
+      return show('young', false);
+    }
     window.Px.track('Lead', lead, ev);
     show('offer', true);
   });

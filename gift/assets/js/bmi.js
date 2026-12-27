@@ -23,7 +23,7 @@
 
   const ERRORS = {
     invalid_phone: 'מספר הטלפון לא תקין. בדוק ונסה שוב.', invalid_name: 'צריך למלא שם.', rate_limited: 'יותר מדי ניסיונות. נסה שוב בעוד דקה.',
-    invalid_quiz: 'חסרה תשובה באחת השאלות. אפשר לחזור אחורה ולהשלים.', quota: 'הגעת למספר הצילומים להיום. נתראה מחר!', invalid_image: 'התמונה לא נקלטה. נסה לצלם שוב.', invalid_token: 'הקישור האישי לא תקין.',
+    invalid_quiz: 'חסרה תשובה באחת השאלות. אפשר לחזור אחורה ולהשלים.', quota: 'הגעת למספר הצילומים להיום. נתראה מחר!', invalid_image: 'התמונה לא נקלטה. נסה לצלם שוב.', invalid_token: 'הקישור האישי לא תקין.', minor: 'הליווי של סמית\' הוא מגיל 18.',
   };
   async function api(payload) {
     try {
@@ -35,6 +35,10 @@
       return { ok: false, message: 'אין חיבור לאינטרנט כרגע. נסה שוב בעוד רגע.' };
     }
   }
+
+  // under 18 (owner 26.12): the report, their calories and the calculator, with no coaching button anywhere and without the
+  // BMI ranges of adults. bmi.css hides [data-coach] and [data-adult] while body.minor is on
+  const setMinor = on => document.body.classList.toggle('minor', on);
 
   /* ---------- coaching: one tap ---------- */
   let coached = false;
@@ -126,15 +130,15 @@
     { id: 'chance', kind: 'pick', q: 'כשמגיעה אליך הזדמנות, מה עובר לך בראש?',
       opts: [['take', 'אני לוקח אותה', 'אני לוקחת אותה'], ['miss', 'אני מהסס ומפספס', 'אני מהססת ומפספסת'], ['notforme', 'אני בטוח שזה לא בשבילי', 'אני בטוחה שזה לא בשבילי'],
         ['blind', 'אני לא מזהה שזו הזדמנות'], ['none', 'אני לא מקבל הזדמנויות', 'אני לא מקבלת הזדמנויות']] },
-    { id: 'body', kind: 'slider', q: 'ועכשיו המספרים: גיל, גובה ומשקל', note: 'בשביל ה-BMI והקלוריות שלך',
-      sliders: [['age', 'גיל', 16, 80, 35, ''], ['height', 'גובה', 140, 220, 175, 'ס״מ'], ['weight', 'משקל', 40, 200, 85, 'ק״ג']] },
+    { id: 'body', kind: 'slider', q: 'ועכשיו המספרים: גובה ומשקל', note: 'בשביל ה-BMI והקלוריות שלך',
+      sliders: [['height', 'גובה', 140, 220, 175, 'ס״מ'], ['weight', 'משקל', 40, 200, 85, 'ק״ג']] },
     { id: 'activity', kind: 'pick', q: ['ושאלה אחרונה: כמה אתה זז ביום רגיל?', 'ושאלה אחרונה: כמה את זזה ביום רגיל?'],
       opts: [['sit', 'יושב רוב היום, כמעט בלי אימונים', 'יושבת רוב היום, כמעט בלי אימונים'], ['light', 'הולך קצת, אימון פה ושם', 'הולכת קצת, אימון פה ושם'],
         ['train', 'מתאמן 2-3 פעמים בשבוע', 'מתאמנת 2-3 פעמים בשבוע'], ['active', 'מתאמן 4 פעמים בשבוע ומעלה', 'מתאמנת 4 פעמים בשבוע ומעלה']] },
     { id: 'wait', kind: 'wait' },
   ];
   const steps = () => Q.filter(s => !s.if || s.if());
-  const ans = { name: '', phone: '', gender: '', problems: [], pain: '', dream: '', age: 35, height: 175, weight: 85 };
+  const ans = { name: '', phone: '', gender: '', problems: [], pain: '', dream: '', age: '', height: 175, weight: 85 };
   const she = () => ans.gender === 'אישה';
   // before and after of Smith's trainees, the same card as in proof.js. w = women
   const ba = ids => ids.split(' ').map(id => `<figure class="ba__card">
@@ -161,6 +165,7 @@
       <div class="seg" role="radiogroup" aria-label="איך לפנות אליך?">${[['גבר', 'a-man', 'גבר'], ['אישה', 'a-woman', 'אישה']].map(([v, ic, l]) =>
         `<label class="seg__o"><input type="radio" name="gender" value="${v}"${ans.gender === v ? ' checked' : ''}><svg><use href="#${ic}"/></svg>${l}</label>`).join('')}</div>
       <input class="field" type="text" id="f-name" maxlength="40" autocomplete="given-name" placeholder="השם שלך" aria-label="השם שלך" value="${esc(ans.name)}">
+      <input class="field" type="text" id="f-age" inputmode="numeric" maxlength="2" placeholder="הגיל שלך" aria-label="הגיל שלך" value="${esc(ans.age)}">
       <input class="field" type="tel" id="q-phone" inputmode="numeric" autocomplete="tel" placeholder="מספר הטלפון שלך" aria-label="מספר הטלפון שלך" value="${esc(ans.phone)}">
       <label class="check"><input type="checkbox" id="q-terms"${ans.terms ? ' checked' : ''}><span>אני מאשר/ת שקראתי ואני מסכים/ה <a href="/privacy" target="_blank">למדיניות הפרטיות</a></span></label>
       <label class="check"><input type="checkbox" id="q-consent"${ans.consent ? ' checked' : ''}><span>אני מאשר/ת לקבל תוכן בחינם שיעזור לי להגיע לגוף שאני רוצה</span></label></div>`;
@@ -182,7 +187,7 @@
   }
   function valid() {
     const s = steps()[cur];
-    if (s.kind === 'details') return !!ans.gender && ans.name.trim().length > 1 && PHONE.test(digits(ans.phone)) && ans.terms && ans.consent;
+    if (s.kind === 'details') return !!ans.gender && ans.name.trim().length > 1 && Number(ans.age) >= 10 && Number(ans.age) <= 90 && PHONE.test(digits(ans.phone)) && ans.terms && ans.consent;
     if (s.kind === 'multi') return ans[s.id].length > 0;
     if (s.kind === 'text') return ans[s.id].trim().length > 2;
     if (s.kind === 'pick') return !!ans[s.id];
@@ -217,19 +222,20 @@
   // the details create the lead before the first question, so whoever leaves in the middle is already in the CRM
   let sent = '';
   async function sendDetails() {
-    const lead = { name: ans.name.trim(), phone: digits(ans.phone), gender: ans.gender }, key = JSON.stringify(lead);
+    const lead = { name: ans.name.trim(), phone: digits(ans.phone), gender: ans.gender, age: Number(ans.age) }, key = JSON.stringify(lead);
     if (sent === key) return go(cur + 1);
     next.classList.add('is-off');
-    const ev = window.Px ? window.Px.uuid() : '';
+    // the ad networks do not learn from a child
+    const ev = window.Px && lead.age >= 18 ? window.Px.uuid() : '';
     const r = await api({ stage: 'lead', ...lead, tracking: { ...tracking, ...(ttp() ? { ttp: ttp() } : {}), ...(ev ? { lead_event_id: ev } : {}) } });
     next.classList.remove('is-off');
     if (!r.ok || !TOKEN.test(r.token || '')) return err(r.message || 'משהו השתבש. נסה שוב בעוד רגע.');
-    if (window.Px && !demo) window.Px.track('Lead', { name: lead.name, phone: lead.phone }, ev);
+    if (ev && !demo) window.Px.track('Lead', { name: lead.name, phone: lead.phone }, ev);
     sent = key; token = r.token;
     go(cur + 1);
   }
   const quizData = () => ({
-    gender: ans.gender, age: ans.age, height: ans.height, weight: ans.weight, activity: ans.activity,
+    gender: ans.gender, age: Number(ans.age), height: ans.height, weight: ans.weight, activity: ans.activity,
     answers: Object.fromEntries(['problems', 'pain', 'detail', 'year', 'dream', 'tried', 'fell', 'way', 'stop', 'chance'].filter(k => ans[k]?.length && (k !== 'fell' || ans.tried !== 'none')).map(k => [k, ans[k]])),
   });
   // the analysing screen: the answers are saved first, then the report is written (about 10 seconds)
@@ -245,6 +251,7 @@
     const r = f.ok ? await loadReport(quiz) : f;
     clearInterval(timer);
     if (f.ok) {
+      setMinor(!!f.minor);
       Object.assign(state, { result: f.result, door: f.door, stuck: f.stuck, report: r.ok ? r.report : null, name: ans.name.trim().split(/\s+/)[0] });
       if (r.ok) { go(cur - 1); return show('result', true); } // the browser's back returns to the last question
     }
@@ -280,6 +287,7 @@
   box.addEventListener('input', e => {
     const t = e.target;
     if (t.id === 'f-name') ans.name = t.value;
+    if (t.id === 'f-age') { t.value = digits(t.value).slice(0, 2); ans.age = t.value; }
     if (t.id === 'q-phone') { t.value = digits(t.value).slice(0, 13); ans.phone = t.value; }
     if (t.id === 'f-text') ans[t.dataset.id] = t.value;
     if (t.type === 'range') { ans[t.id] = Number(t.value); paintSliders(); }
@@ -361,6 +369,12 @@
       $('#r-goal-t').textContent = `בקצב בריא, ${she() ? 'תגיעי' : 'תגיע'} לטווח התקין בעוד כ-${months(r.weeks)}`;
       $('#r-goal-p').textContent = `ב-${num(r.cut)} קלוריות ביום יורדים כ-${r.per_week} ק״ג בשבוע. כל שבוע שמחכים מוסיף עוד שבוע לדרך.`;
     }
+    if (document.body.classList.contains('minor')) {
+      $('#r-title').innerHTML = 'כמה הגוף שלך <u>צריך ביום</u>';
+      $('#r-tdee-k').textContent = 'קלוריות ביום בערך, בלי לרדת מהן';
+      $('#r-msg').textContent = 'מתחת לגיל 18 ה-BMI לא נמדד לפי הטווחים של מבוגרים, אלא לפי גיל ומין. רופא המשפחה יכול להגיד לך איפה זה עומד.';
+      $('#r-bmi').style.color = '';
+    }
     $('#r-calc').href = '/bmi/calc' + query(true);
   }
   const state = { result: null, door: null, stuck: null, report: null, name: '' };
@@ -370,6 +384,7 @@
     if (!r.ok) return false;
     Object.assign(state, { result: r.result, door: r.door, stuck: r.stuck, report: r.report, name: r.name || '', scans: r.scans || 0 });
     ans.gender = r.gender || ans.gender;
+    setMinor(!!r.minor);
     if (r.coached) markCoached();
     return true;
   }

@@ -196,6 +196,7 @@ select.field option { color: var(--ink); }
 .formcard h2 .ico { color: var(--gold); font-size: 30px; }
 .formcard .lead { margin: 0 0 4px; font-size: 16px; color: var(--ink-2); }
 .formcard .lead strong { color: var(--ink); }
+.todo p { margin: 0; font-size: 17px; line-height: 1.5; }
 .formcard .q { font-size: 19px; margin-top: 8px; color: var(--ink); }
 .formcard .field { border-color: #cfd6e4; background: #fff; color: var(--ink); }
 .formcard .field::placeholder { color: #8892a8; }

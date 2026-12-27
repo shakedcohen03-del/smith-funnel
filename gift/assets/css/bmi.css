@@ -5,6 +5,10 @@
 .bullets li .ico { flex: none; margin-top: 3px; font-size: 18px; color: var(--gold-2); }
 .bullets b { color: #fff; }
 
+/* under 18: no coaching and no adult ranges (setMinor in bmi.js) */
+body.minor [data-adult], body.minor [data-coach] { display: none !important; }
+body.minor .facts { grid-template-columns: 1fr; }
+
 /* the opening screen of the diagnosis */
 .hero-smith { justify-self: center; width: 148px; height: 148px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; box-shadow: 0 0 0 4px var(--gold), 0 16px 40px rgba(0, 0, 0, .45); }
 
