@@ -230,11 +230,18 @@ select.field option { color: var(--ink); }
 .cal .slot small { font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .cal .slot[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); }
 .cal .slot[aria-pressed="true"] small { color: var(--ink); }
-.cal .slot[disabled], .cal__parts button[disabled] { opacity: .4; cursor: not-allowed; }
-.cal__parts { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 12px; background: #eef1f7; }
-.cal__parts button { min-height: 44px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.cal__parts button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(2, 28, 66, .2); }
-.cal .slot:focus-visible, .cal__parts button:focus-visible, .cal__link:focus-visible { outline: 2px solid var(--pine-3); outline-offset: 2px; }
+.cal .slot[disabled], .cal__weeks button[disabled] { opacity: .4; cursor: not-allowed; }
+.cal__weeks { display: grid; grid-template-columns: repeat(2, 1fr); padding: 4px; border-radius: 12px; background: #eef1f7; }
+.cal__weeks button { display: grid; justify-items: center; gap: 1px; min-height: 52px; padding: 5px 4px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.cal__weeks button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(2, 28, 66, .2); }
+.cal .slot:focus-visible, .cal__weeks button:focus-visible, .cal__link:focus-visible { outline: 2px solid var(--pine-3); outline-offset: 2px; }
+.cal__weeks small { font-size: 14px; font-weight: 500; }
+/* the times are a long list: once one is picked, the button stays in sight */
+.cal .btn { font-size: 20px; line-height: 1.2; }
+.cal .btn:not(.is-off) { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 2; box-shadow: 0 0 0 6px #fff; }
+.cal__now { display: grid; gap: 8px; }
+.cal__now span { display: grid; line-height: 1.15; }
+.cal__now small { font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .cal .form-err[hidden] { display: none; }
 .cal__alt { margin: 0; font-size: 15px; line-height: 1.5; text-align: center; color: var(--sage-2); }
 .cal__done { justify-items: center; text-align: center; }

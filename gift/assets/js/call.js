@@ -2,6 +2,8 @@
 // calls. The page says 10 minutes, the calendar keeps half an hour for each call (owner 29.12). It can start every 15 minutes; the CRM returns only the free times and checks again when booking
 // (src/lib/landing-call.ts). The short token that came back with the details is in the link (?t=), so the page can be reopened.
 // No token, or the CRM did not answer: the page stays as it was, with the WhatsApp text.
+// Two weeks ahead and no more, a week at a time, and all the free times of the day together (owner 29.12).
+// The call-now button rings the first active number of the CRM dialer, read again on every visit.
 // ?demo=KEY is the owner's preview: the real free times, and nothing is saved.
 (function () {
   const root = document.querySelector('#call');
@@ -10,8 +12,8 @@
   const demo = (params.get('demo') || '').slice(0, 20);
   const TOKEN = /^[a-z0-9]{10}$/;
   const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-  const PARTS = [['בוקר', 0, 12], ['צהריים', 12, 16], ['ערב', 16, 24]];
-  const s = { token: '', phone: '', days: [], day: '', part: -1, time: '', booked: null, note: '' };
+  const WEEKS = ['השבוע הקרוב', 'השבוע הבא'];
+  const s = { token: '', phone: '', days: [], day: '', time: '', booked: null, note: '', call: '', hours: '' };
 
   async function api(payload) {
     try {
@@ -28,12 +30,12 @@
   const ahead = ymd => Math.round((Date.parse(ymd) - Date.parse(today())) / 864e5);
   const short = ymd => ['היום', 'מחר'][ahead(ymd)] || 'יום ' + DAYS[dow(ymd)];
   const full = (ymd, time) => `${short(ymd)} (${date(ymd)}) בשעה ${time}`;
-  const timesIn = (day, i) => day.times.filter(t => parseInt(t, 10) >= PARTS[i][1] && parseInt(t, 10) < PARTS[i][2]);
+  const week = i => s.days.filter(d => Math.floor(ahead(d.ymd) / 7) === i);
+  const local = p => ('0' + p.slice(3)).replace(/^(\d+)(\d{3})(\d{4})$/, '$1-$2-$3');
 
   function choose(ymd) {
     const day = s.days.find(d => d.ymd === ymd && d.times.length) || s.days.find(d => d.times.length);
     s.day = day ? day.ymd : ''; s.time = '';
-    if (day && (s.part < 0 || !timesIn(day, s.part).length)) s.part = PARTS.findIndex((_, i) => timesIn(day, i).length);
   }
 
   function paint(focus) {
@@ -47,16 +49,18 @@
           <button class="cal__link" type="button" data-again>לשנות את השעה</button></div>${demoLine()}`;
       return;
     }
-    const day = s.days.find(d => d.ymd === s.day);
+    const day = s.days.find(d => d.ymd === s.day), at = Math.floor(ahead(s.day) / 7);
     root.innerHTML = `<h1 class="h1">נשאר רק לקבוע: <u>מתי נוח לך שנתקשר?</u></h1>
       <p class="lead">שיחת טלפון קצרה של 10 דקות, עם סמית' או מישהו מהצוות. בלי עלות.</p>
       <p class="lead"><b>השיחה היא חד פעמית, אז חשוב להגיע אליה: במקום שקט, ולא בנסיעה.</b></p>
+      ${s.call ? `<div class="cal__now"><a class="btn btn--line" href="tel:+${s.call}"><svg class="ico"><use href="#i-call"/></svg><span>חייג עכשיו<small><bdi dir="ltr">${local(s.call)}</bdi></small></span></a>
+        ${s.hours ? `<p class="cal__alt">עכשיו אין מי שיענה. עונים לשיחות ${s.hours}.</p>` : ''}</div>` : ''}
       <div class="formcard cal">
         <p class="cal__k" id="cal-d">באיזה יום?</p>
-        <div class="cal__days" role="group" aria-labelledby="cal-d">${s.days.map(d => `<button class="slot" type="button" data-day="${d.ymd}" aria-pressed="${d.ymd === s.day}"${d.times.length ? '' : ' disabled'}>${short(d.ymd)}<small>${d.times.length ? date(d.ymd) : 'מלא'}</small></button>`).join('')}</div>
+        <div class="cal__weeks" role="group" aria-label="שבוע">${WEEKS.map((name, i) => { const w = week(i); return `<button type="button" data-week="${i}" aria-pressed="${i === at}"${w.some(d => d.times.length) ? '' : ' disabled'}>${name}${w.length ? `<small>${date(w[0].ymd)} עד ${date(w[w.length - 1].ymd)}</small>` : ''}</button>`; }).join('')}</div>
+        <div class="cal__days" role="group" aria-labelledby="cal-d">${week(at).map(d => `<button class="slot" type="button" data-day="${d.ymd}" aria-pressed="${d.ymd === s.day}"${d.times.length ? '' : ' disabled'}>${short(d.ymd)}<small>${d.times.length ? date(d.ymd) : 'מלא'}</small></button>`).join('')}</div>
         <p class="cal__k" id="cal-t">באיזו שעה?</p>
-        <div class="cal__parts" role="group" aria-label="חלק היום">${PARTS.map(([name], i) => `<button type="button" data-part="${i}" aria-pressed="${i === s.part}"${timesIn(day, i).length ? '' : ' disabled'}>${name}</button>`).join('')}</div>
-        <div class="cal__times" role="group" aria-labelledby="cal-t">${timesIn(day, s.part).map(t => `<button class="slot" type="button" data-time="${t}" aria-pressed="${t === s.time}">${t}</button>`).join('')}</div>
+        <div class="cal__times" role="group" aria-labelledby="cal-t">${day.times.map(t => `<button class="slot" type="button" data-time="${t}" aria-pressed="${t === s.time}">${t}</button>`).join('')}</div>
         <p class="form-err" role="alert"${s.note ? '' : ' hidden'}>${s.note}</p>
         <button class="btn${s.time ? '' : ' is-off'}" type="button" data-book>${s.time ? `לקבוע ל${full(s.day, s.time)}` : 'לקבוע את השיחה'}</button>
       </div>
@@ -70,14 +74,8 @@
     if (!b) return;
     s.note = '';
     if (b.dataset.day) { choose(b.dataset.day); return paint(`[data-day="${s.day}"]`); }
-    if (b.dataset.part) { s.part = +b.dataset.part; s.time = ''; return paint(`[data-part="${s.part}"]`); }
-    if (b.dataset.time) {
-      s.time = b.dataset.time;
-      paint(`[data-time="${s.time}"]`);
-      const go = root.querySelector('[data-book]').getBoundingClientRect();
-      if (go.bottom > innerHeight) scrollBy({ top: go.bottom - innerHeight + 20, behavior: 'smooth' });
-      return;
-    }
+    if (b.dataset.week) { choose(week(+b.dataset.week).find(d => d.times.length)?.ymd); return paint(`[data-week="${b.dataset.week}"]`); }
+    if (b.dataset.time) { s.time = b.dataset.time; return paint(`[data-time="${s.time}"]`); }
     if (b.hasAttribute('data-again')) {
       const r = await api({ stage: 'slots' });
       if (!r.ok) return;
@@ -100,7 +98,7 @@
     s.token = token || ''; s.phone = phone || s.phone;
     const r = await api({ stage: 'slots' });
     if (!r.ok) return;
-    s.days = r.days; s.booked = r.booked; choose();
+    s.days = r.days; s.booked = r.booked; s.call = r.phone || ''; s.hours = r.hours || ''; choose();
     if (s.booked || s.day) paint();
   }
   window.CallCal = { open, token: TOKEN.test(params.get('t') || '') ? params.get('t') : '' };
