@@ -1,5 +1,5 @@
 // The booking calendar on the done page of /lp and /join (Katy 29.12, owner's OK): whoever just left details picks when the team
-// calls. A call is half an hour and can start every 15 minutes; the CRM returns only the free times and checks again when booking
+// calls. The page says 10 minutes, the calendar keeps half an hour for each call (owner 29.12). It can start every 15 minutes; the CRM returns only the free times and checks again when booking
 // (src/lib/landing-call.ts). The short token that came back with the details is in the link (?t=), so the page can be reopened.
 // No token, or the CRM did not answer: the page stays as it was, with the WhatsApp text.
 // ?demo=KEY is the owner's preview: the real free times, and nothing is saved.
@@ -42,13 +42,15 @@
     if (s.booked) {
       root.innerHTML = `<h1 class="h1">השיחה שלך <u>נקבעה</u></h1>
         <div class="formcard cal__done" role="status"><svg class="ico"><use href="#i-check"/></svg><strong>${full(s.booked.ymd, s.booked.time)}</strong>
-          <p>יועץ מהצוות של סמית' יתקשר אליך ${s.phone ? `למספר <bdi dir="ltr">${s.phone}</bdi>` : 'למספר שהשארת'}. נשלח לך תזכורת בוואטסאפ לפני השיחה.</p>
+          <p>סמית' או מישהו מהצוות יתקשר אליך ${s.phone ? `למספר <bdi dir="ltr">${s.phone}</bdi>` : 'למספר שהשארת'}, לשיחה קצרה של 10 דקות. נשלח לך תזכורת בוואטסאפ לפני.</p>
+          <p><b>השיחה היא חד פעמית, אז חשוב לענות: במקום שקט, ולא בנסיעה.</b></p>
           <button class="cal__link" type="button" data-again>לשנות את השעה</button></div>${demoLine()}`;
       return;
     }
     const day = s.days.find(d => d.ymd === s.day);
     root.innerHTML = `<h1 class="h1">נשאר רק לקבוע: <u>מתי נוח לך שנתקשר?</u></h1>
-      <p class="lead">שיחה של כחצי שעה בטלפון, עם יועץ מהצוות של סמית'. בלי עלות.</p>
+      <p class="lead">שיחת טלפון קצרה של 10 דקות, עם סמית' או מישהו מהצוות. בלי עלות.</p>
+      <p class="lead"><b>השיחה היא חד פעמית, אז חשוב להגיע אליה: במקום שקט, ולא בנסיעה.</b></p>
       <div class="formcard cal">
         <p class="cal__k" id="cal-d">באיזה יום?</p>
         <div class="cal__days" role="group" aria-labelledby="cal-d">${s.days.map(d => `<button class="slot" type="button" data-day="${d.ymd}" aria-pressed="${d.ymd === s.day}"${d.times.length ? '' : ' disabled'}>${short(d.ymd)}<small>${d.times.length ? date(d.ymd) : 'מלא'}</small></button>`).join('')}</div>
