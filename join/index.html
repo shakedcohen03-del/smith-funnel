@@ -154,8 +154,10 @@
   <main>
     <div class="wrap thanks">
       <a class="mark thanks__mark" href="/join" aria-label="SMITHFIT"><span class="mark__word">SMITH<b>FIT</b></span><span class="mark__sub">ליווי אונליין</span></a>
-      <h1 class="h1">שלחנו לך עכשיו הודעה בוואטסאפ, <u>ויועץ מהצוות של סמית' ייצור איתך קשר</u></h1>
-      <p class="lead">אפשר לענות עליה כבר עכשיו, וככה נתאם את השיחה הכי מהר.</p>
+      <!-- the booking calendar (call.js). Without it, the two lines below -->
+      <div class="call" id="call" hidden></div>
+      <h1 class="h1" data-nocall>שלחנו לך עכשיו הודעה בוואטסאפ, <u>ויועץ מהצוות של סמית' ייצור איתך קשר</u></h1>
+      <p class="lead" data-nocall>אפשר לענות עליה כבר עכשיו, וככה נתאם את השיחה הכי מהר.</p>
       <p class="eyebrow">בינתיים, תכיר את סמית'</p>
       <div class="video">
         <div class="video__bar"><span><svg class="ico"><use href="#i-sound"/></svg>הכתבה על סמית' בכאן 11</span></div>
@@ -211,6 +213,7 @@
 <script src="/gift/assets/js/pixel.js"></script>
 <script src="/gift/assets/js/api.js"></script>
 <script src="/gift/assets/js/proof.js"></script>
+<script src="/gift/assets/js/call.js"></script>
 <script src="/gift/assets/js/lp.js"></script>
 </body>
 </html>

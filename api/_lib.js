@@ -159,8 +159,9 @@ export async function forward(path, payload, timeoutMs = UPSTREAM_TIMEOUT_MS) {
   }
 }
 
-export function sanitize({ status, body }) {
-  if (status >= 200 && status < 300 && body?.ok === true) return [200, { ok: true }];
+// back = the few known fields one endpoint hands on (the token of /api/gift)
+export function sanitize({ status, body }, back) {
+  if (status >= 200 && status < 300 && body?.ok === true) return [200, { ok: true, ...(back ? back(body) : {}) }];
   if (status === 400 && UPSTREAM_CODES.has(body?.error)) return [400, { error: body.error }];
   return [502, { error: 'upstream_unavailable' }];
 }
@@ -172,7 +173,7 @@ function previewLog(name, payload) {
   console.log(`[preview] ${name} ${JSON.stringify(shown)}`);
 }
 
-async function deliver(res, name, path, payload) {
+async function deliver(res, name, path, payload, back) {
   if (!upstream()) {
     if (process.env.VERCEL) {
       console.error(`[${name}] API_BASE_URL or API_KEY is missing`);
@@ -190,14 +191,14 @@ async function deliver(res, name, path, payload) {
     console.error(`[${name}] upstream unreachable: ${err?.name || 'Error'} ${err?.cause?.code || ''}`.trim());
     return send(res, 502, { error: 'upstream_unavailable' });
   }
-  const [status, body] = sanitize(result);
+  const [status, body] = sanitize(result, back);
   if (status === 502) console.error(`[${name}] upstream answered ${result.status}`);
   if (dryRun) console.log(`[dry-run] ${name} ${result.status} ${JSON.stringify(result.body)}`);
   return send(res, status, body);
 }
 
 // The whole request flow shared by both endpoints. build(body, req) returns {error} or {payload}
-export async function proxy(req, res, { name, path, honeypot = false, rateMax = RATE_MAX, build }) {
+export async function proxy(req, res, { name, path, honeypot = false, rateMax = RATE_MAX, build, back }) {
   try {
     if (req.method !== 'POST') {
       res.setHeader('allow', 'POST');
@@ -211,7 +212,7 @@ export async function proxy(req, res, { name, path, honeypot = false, rateMax = 
     if (honeypot && honeypotFilled(body)) return send(res, 200, { ok: true });
     const built = build(body, req);
     if (built.error) return send(res, 400, { error: built.error });
-    return await deliver(res, name, path, built.payload);
+    return await deliver(res, name, path, built.payload, back);
   } catch (err) {
     if (err instanceof HttpError) return send(res, err.status, { error: err.code });
     console.error(`[${name}] unexpected ${err?.name || 'Error'}`);

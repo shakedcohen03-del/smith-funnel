@@ -38,6 +38,19 @@ body.minor .facts { grid-template-columns: 1fr; }
 .seg__o:has(input:checked) { border-color: var(--gold); background: rgba(211, 176, 56, .14); }
 .seg__o:has(input:checked) svg { color: var(--gold-2); }
 .seg__o:has(input:focus-visible) { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.more { display: grid; gap: 10px; margin-top: 8px; font-size: 17px; color: var(--sage-2); }
+.more small { font-size: 15px; color: var(--sage); }
+.more textarea.field { height: 92px; }
+/* height and weight: minus, the number (a tap opens the keyboard), plus */
+.slider__top { align-items: center; gap: 10px; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.stepper button { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 1.5px solid var(--gold); background: rgba(211, 176, 56, .12); color: #fff; font: 700 28px/1 var(--display); cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.stepper button:active { background: var(--gold); color: var(--ink); }
+.stepper button:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+.stepper__val { display: grid; justify-items: center; gap: 2px; }
+.stepper__val input { width: 92px; height: 52px; padding: 0; border: 0; border-bottom: 2px dashed rgba(211, 176, 56, .7); border-radius: 0; background: none; color: #fff; text-align: center; font-family: var(--display); font-stretch: 75%; font-weight: 800; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums; outline: none; cursor: text; }
+.stepper__val input:focus { border-bottom: 2px solid var(--gold-2); background: rgba(255, 255, 255, .07); }
+.stepper__val small { font-size: 15px; font-weight: 600; color: var(--sage); }
 .waiting { display: grid; justify-items: center; gap: 24px; padding: 90px 0; text-align: center; }
 .waiting .spin { width: 54px; height: 54px; border-width: 5px; }
 

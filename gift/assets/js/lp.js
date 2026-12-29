@@ -1,5 +1,5 @@
 // Main landing page (/lp, a copy of Niro Levy's /lp): long sales page, every button opens the name+phone popup
-// (creates the lead, and the CRM sends Smith's verification message on WhatsApp) -> done page (/lp/video).
+// (creates the lead, and the CRM sends Smith's verification message on WhatsApp) -> done page (/lp/video) with the booking calendar (call.js).
 // No quiz and no free plan here, those are only on the gift site (/gift, owner 24.12). One page with 2 views.
 (function () {
   const $ = (s, r = document) => r.querySelector(s);
@@ -23,13 +23,16 @@
   // /thanks was the quiz until 24.12, the address still opens
   const VIEWS = { [BASE]: 'sales', [BASE + '/thanks']: 'done', [BASE + '/video']: 'done' };
   const PATHS = { sales: BASE, done: BASE + '/video' };
+  let callToken = window.CallCal ? window.CallCal.token : '';
+  const search = () => { const q = new URLSearchParams(location.search); if (callToken) q.set('t', callToken); return q.size ? '?' + q : ''; };
   function show(name, push) {
     $$('[data-view]').forEach(v => { v.hidden = v.dataset.view !== name; });
     const view = $(`[data-view="${name}"]`);
     document.title = view.dataset.title;
-    if (push) history.pushState({ view: name }, '', PATHS[name] + location.search);
+    if (push) history.pushState({ view: name }, '', PATHS[name] + (name === 'done' ? search() : location.search));
     window.Proof && window.Proof.render(view);
     window.scrollTo(0, 0);
+    if (name === 'done' && window.CallCal) window.CallCal.open(callToken, lead.phone);
   }
   window.addEventListener('popstate', () => show(VIEWS[location.pathname.replace(/\/$/, '')] || 'sales'));
 
@@ -61,6 +64,7 @@
     if (!r.ok) return failed(mSubmit, label, r.message);
     window.Px.track('Lead', lead, ev);
     mSubmit.textContent = label;
+    callToken = r.token || '';
     close();
     show('done', true);
   });

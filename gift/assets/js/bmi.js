@@ -112,7 +112,8 @@
       hint: () => (track() === 'thin' ? ['למשל: כל חולצה נראית עליי כמו על קולב', 'למשל: כולם אומרים לי שאני נראית חולה']
         : ['למשל: אני קם בבוקר, רואה את עצמי במראה ובא לי לבכות', 'למשל: אני קמה בבוקר, רואה את עצמי במראה ובא לי לבכות']) },
     { id: 'detail', kind: 'pick', words: true, q: () => DETAIL[track()].q, opts: () => DETAIL[track()].opts },
-    { id: 'year', kind: 'pick', q: ['מה יקרה אם בעוד שנה תישאר באותו מצב?', 'מה יקרה אם בעוד שנה תישארי באותו מצב?'],
+    // the free line under the answers is optional (Katy 29.12); the answer itself is required, the report and the ads read it
+    { id: 'year', kind: 'pick', more: 'year_more', q: ['מה יקרה אם בעוד שנה תישאר באותו מצב?', 'מה יקרה אם בעוד שנה תישארי באותו מצב?'],
       opts: [['scared', 'אני מפחד לחשוב על זה', 'אני מפחדת לחשוב על זה'], ['hard', 'יהיה לי קשה, אבל לא אעשה כלום. איכשהו שרדתי ככה עד היום'], ['fine', 'אני אהיה סבבה עם זה']] },
     { id: 'dream', kind: 'text', q: ['אם לא היית יכול להיכשל והכול היה מצליח לך, איך החיים שלך היו נראים בעוד שנה?', 'אם לא היית יכולה להיכשל והכול היה מצליח לך, איך החיים שלך היו נראים בעוד שנה?'],
       hint: () => ['למשל: אני מתחיל עם בחורות בים', 'למשל: אני הולכת לים ולא חושבת על איך אני נראית'] },
@@ -130,15 +131,20 @@
     { id: 'chance', kind: 'pick', q: 'כשמגיעה אליך הזדמנות, מה עובר לך בראש?',
       opts: [['take', 'אני לוקח אותה', 'אני לוקחת אותה'], ['miss', 'אני מהסס ומפספס', 'אני מהססת ומפספסת'], ['notforme', 'אני בטוח שזה לא בשבילי', 'אני בטוחה שזה לא בשבילי'],
         ['blind', 'אני לא מזהה שזו הזדמנות'], ['none', 'אני לא מקבל הזדמנויות', 'אני לא מקבלת הזדמנויות']] },
-    { id: 'body', kind: 'slider', q: 'ועכשיו המספרים: גובה ומשקל', note: 'בשביל ה-BMI והקלוריות שלך',
-      sliders: [['height', 'גובה', 140, 220, 175, 'ס״מ'], ['weight', 'משקל', 40, 200, 85, 'ק״ג']] },
-    { id: 'activity', kind: 'pick', q: ['ושאלה אחרונה: כמה אתה זז ביום רגיל?', 'ושאלה אחרונה: כמה את זזה ביום רגיל?'],
+    { id: 'body', kind: 'slider', q: 'ועכשיו המספרים: גובה ומשקל', note: 'בשביל ה-BMI והקלוריות שלך. אפשר גם ללחוץ על המספר ולהקליד',
+      sliders: [['height', 'גובה', 140, 220, 'ס״מ'], ['weight', 'משקל', 40, 200, 'ק״ג']] },
+    { id: 'activity', kind: 'pick', q: ['כמה אתה זז ביום רגיל?', 'כמה את זזה ביום רגיל?'],
       opts: [['sit', 'יושב רוב היום, כמעט בלי אימונים', 'יושבת רוב היום, כמעט בלי אימונים'], ['light', 'הולך קצת, אימון פה ושם', 'הולכת קצת, אימון פה ושם'],
         ['train', 'מתאמן 2-3 פעמים בשבוע', 'מתאמנת 2-3 פעמים בשבוע'], ['active', 'מתאמן 4 פעמים בשבוע ומעלה', 'מתאמנת 4 פעמים בשבוע ומעלה']] },
+    // for the rep's card only (Katy 29.12), and never asked under 18
+    { id: 'work', kind: 'text', short: true, if: () => !(Number(ans.age) < 18), q: ['במה אתה עובד?', 'במה את עובדת?'], hint: () => 'למשל: הייטק, נהג, מורה, עצמאי, סטודנט' },
+    { id: 'invest', kind: 'pick', if: () => !(Number(ans.age) < 18), q: ['כמה אתה מוכן להשקיע בעצמך?', 'כמה את מוכנה להשקיע בעצמך?'], note: 'בשביל שינוי אמיתי בגוף ובחיים שלך',
+      opts: [['low', 'עד 300 ש״ח בחודש'], ['mid', '300 עד 700 ש״ח בחודש'], ['high', '700 עד 1,500 ש״ח בחודש'], ['top', 'יותר מ-1,500 ש״ח בחודש'],
+        ['none', 'כרגע אני לא יכול להשקיע כסף', 'כרגע אני לא יכולה להשקיע כסף']] },
     { id: 'wait', kind: 'wait' },
   ];
   const steps = () => Q.filter(s => !s.if || s.if());
-  const ans = { name: '', phone: '', gender: '', problems: [], pain: '', dream: '', age: '', height: 175, weight: 85 };
+  const ans = { name: '', phone: '', gender: '', problems: [], pain: '', dream: '', year_more: '', work: '', age: '', height: 175, weight: 85 };
   const she = () => ans.gender === 'אישה';
   // before and after of Smith's trainees, the same card as in proof.js. w = women
   const ba = ids => ids.split(' ').map(id => `<figure class="ba__card">
@@ -160,7 +166,7 @@
     if (s.kind === 'wait') return $('#q-wait').innerHTML;
     const asked = steps().filter(x => !['intro', 'details', 'wait'].includes(x.kind));
     const eyebrow = s.kind === 'details' ? 'דוח תקיעות' : `שאלה ${asked.indexOf(s) + 1} מתוך ${asked.length}`;
-    const head = `<p class="eyebrow">${eyebrow}</p><p class="q">${esc(g(val(s.q)))}</p>${s.note ? `<p class="lede">${s.note}</p>` : ''}`;
+    const head = `<p class="eyebrow">${eyebrow}</p><p class="q">${s === asked.at(-1) ? 'ושאלה אחרונה: ' : ''}${esc(g(val(s.q)))}</p>${s.note ? `<p class="lede">${s.note}</p>` : ''}`;
     if (s.kind === 'details') return head + `<p class="lede">השאלות והדוח מותאמים אישית, והוא נשמר בקישור משלך.</p><div class="fields">
       <div class="seg" role="radiogroup" aria-label="איך לפנות אליך?">${[['גבר', 'a-man', 'גבר'], ['אישה', 'a-woman', 'אישה']].map(([v, ic, l]) =>
         `<label class="seg__o"><input type="radio" name="gender" value="${v}"${ans.gender === v ? ' checked' : ''}><svg><use href="#${ic}"/></svg>${l}</label>`).join('')}</div>
@@ -169,35 +175,70 @@
       <input class="field" type="tel" id="q-phone" inputmode="numeric" autocomplete="tel" placeholder="מספר הטלפון שלך" aria-label="מספר הטלפון שלך" value="${esc(ans.phone)}">
       <label class="check"><input type="checkbox" id="q-terms"${ans.terms ? ' checked' : ''}><span>אני מאשר/ת שקראתי ואני מסכים/ה <a href="/privacy" target="_blank">למדיניות הפרטיות</a></span></label>
       <label class="check"><input type="checkbox" id="q-consent"${ans.consent ? ' checked' : ''}><span>אני מאשר/ת לקבל תוכן בחינם שיעזור לי להגיע לגוף שאני רוצה</span></label></div>`;
+    if (s.short) return head + `<input class="field" type="text" id="f-text" data-id="${s.id}" maxlength="80" aria-label="${esc(g(val(s.q)))}" placeholder="${esc(g(s.hint()))}" value="${esc(ans[s.id])}">`;
     if (s.kind === 'text') return head + `<textarea class="field" id="f-text" data-id="${s.id}" maxlength="300" rows="4" aria-label="${esc(g(val(s.q)))}" placeholder="${esc(g(s.hint()))}">${esc(ans[s.id])}</textarea>`;
     if (s.kind === 'multi') return head + `<div class="pills">${s.opts.map(o => { const [v, l] = optOf(s, o);
       return `<label class="pill pill--multi"><input type="checkbox" name="${s.id}" value="${v}"${ans[s.id].includes(v) ? ' checked' : ''}>${esc(l)}</label>`; }).join('')}</div>`;
     if (s.kind === 'pick') return head + `<div class="pills">${val(s.opts).map(o => { const [v, l] = optOf(s, o);
-      return `<label class="pill"><input type="radio" name="${s.id}" value="${esc(v)}" data-auto${ans[s.id] === v ? ' checked' : ''}>${esc(l)}</label>`; }).join('')}</div>`;
-    return head + s.sliders.map(([id, label, min, max, , unit]) =>
-      `<div class="slider"><div class="slider__top"><label for="${id}">${label}</label><span class="slider__val" id="${id}-val"></span></div>
-      <input type="range" id="${id}" data-unit="${unit}" min="${min}" max="${max}" step="1" value="${ans[id]}" aria-label="${label}">
+      return `<label class="pill"><input type="radio" name="${s.id}" value="${esc(v)}"${s.more ? '' : ' data-auto'}${ans[s.id] === v ? ' checked' : ''}>${esc(l)}</label>`; }).join('')}</div>`
+      + (s.more ? `<label class="more">רוצה להוסיף משהו במילים שלך? <small>(לא חובה)</small><textarea class="field" id="f-text" data-id="${s.more}" maxlength="300" rows="3">${esc(ans[s.more])}</textarea></label>` : '');
+    return head + s.sliders.map(([id, label, min, max, unit]) =>
+      `<div class="slider"><div class="slider__top"><label for="${id}-num">${label}</label>
+        <div class="stepper"><button type="button" data-step="${id}" data-by="-1" aria-label="${label}: פחות אחד">−</button>
+          <span class="stepper__val"><input type="text" inputmode="numeric" id="${id}-num" data-num="${id}" maxlength="5" autocomplete="off" value="${ans[id]}"><small>${unit}</small></span>
+          <button type="button" data-step="${id}" data-by="1" aria-label="${label}: עוד אחד">+</button></div></div>
+      <input type="range" id="${id}" min="${min}" max="${max}" step="1" value="${ans[id]}" aria-label="${label}">
       <div class="slider__ends"><span>${min} ${unit}</span><span>${max} ${unit}</span></div></div>`).join('');
   }
   function paintSliders() {
     $$('input[type=range]', box).forEach(el => {
+      el.value = ans[el.id];
       el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%');
-      $('#' + el.id + '-val').innerHTML = el.value + (el.dataset.unit ? '<small>' + el.dataset.unit + '</small>' : '');
+      const typed = $('#' + el.id + '-num');
+      if (typed !== document.activeElement) typed.value = ans[el.id];
     });
   }
+  // what can be typed or stepped to is wider than the slider, and the same as the server accepts
+  const LIMITS = { height: [130, 230, 'גובה'], weight: [35, 300, 'משקל'] };
+  const fits = (id, v) => v >= LIMITS[id][0] && v <= LIMITS[id][1];
+  // a typed number that is out of range blocks the button; an empty one keeps the previous number
+  const wrongNum = () => $$('[data-num]', box).find(x => x.value && !fits(x.dataset.num, parseInt(x.value, 10)));
+  const numErr = () => { const x = wrongNum(), [lo, hi, label] = x ? LIMITS[x.dataset.num] : []; err(x ? `${label} בין ${lo} ל-${hi}` : ''); if (x) $('#q-err').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  function nudge(b) {
+    const id = b.dataset.step, v = ans[id] + Number(b.dataset.by);
+    if (!fits(id, v)) return;
+    ans[id] = v; $('#' + id + '-num').value = v;
+    paintSliders(); numErr(); sync();
+  }
+  // plus and minus: a tap is one, holding keeps going
+  let hold = 0, held = false;
+  const release = () => { clearTimeout(hold); hold = 0; };
+  box.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-step]');
+    release(); held = false;
+    if (b) hold = setTimeout(function again() { held = true; nudge(b); hold = setTimeout(again, 70); }, 420);
+  });
+  ['pointerup', 'pointercancel', 'blur'].forEach(ev => window.addEventListener(ev, release));
+  box.addEventListener('contextmenu', e => { if (e.target.closest('[data-step]')) e.preventDefault(); });
+  box.addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b && !held) nudge(b); held = false; });
+  // a tap on the number clears it for typing (owner 29.12); leaving it empty brings the number back
+  box.addEventListener('focusin', e => { if (e.target.dataset.num) { e.target.value = ''; err(''); sync(); } });
+  box.addEventListener('focusout', e => { const x = e.target; if (x.dataset.num) { if (!x.value || fits(x.dataset.num, parseInt(x.value, 10))) x.value = ans[x.dataset.num]; numErr(); sync(); } });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.num) { e.preventDefault(); e.target.blur(); } });
   function valid() {
     const s = steps()[cur];
     if (s.kind === 'details') return !!ans.gender && ans.name.trim().length > 1 && Number(ans.age) >= 10 && Number(ans.age) <= 90 && PHONE.test(digits(ans.phone)) && ans.terms && ans.consent;
     if (s.kind === 'multi') return ans[s.id].length > 0;
-    if (s.kind === 'text') return ans[s.id].trim().length > 2;
+    if (s.kind === 'text') return ans[s.id].trim().length > (s.short ? 1 : 2);
+    if (s.kind === 'slider') return !wrongNum();
     if (s.kind === 'pick') return !!ans[s.id];
     return true;
   }
   function sync() {
-    const list = steps(), s = list[cur], last = s.id === 'activity';
+    const list = steps(), s = list[cur], last = list[cur + 1]?.kind === 'wait';
     next.querySelector('span').textContent = s.kind === 'intro' ? 'בוא נתחיל' : s.kind === 'details' ? 'לשאלה הראשונה' : last ? 'לדוח שלי' : 'לשאלה הבאה';
     // a pick moves on by itself; its button shows only when coming back to an answered question
-    next.hidden = s.kind === 'wait' || (s.kind === 'pick' && !ans[s.id]);
+    next.hidden = s.kind === 'wait' || (s.kind === 'pick' && !s.more && !ans[s.id]);
     next.classList.toggle('is-off', !valid());
     back.hidden = cur === 0 || s.kind === 'wait';
     progress.hidden = cur === 0;
@@ -234,21 +275,26 @@
     sent = key; token = r.token;
     go(cur + 1);
   }
+  // only what was asked goes up: an answer that a later change hid (a branch, the age) stays out
+  const asks = k => steps().some(s => s.id === k || s.more === k);
   const quizData = () => ({
     gender: ans.gender, age: Number(ans.age), height: ans.height, weight: ans.weight, activity: ans.activity,
-    answers: Object.fromEntries(['problems', 'pain', 'detail', 'year', 'dream', 'tried', 'fell', 'way', 'stop', 'chance'].filter(k => ans[k]?.length && (k !== 'fell' || ans.tried !== 'none')).map(k => [k, ans[k]])),
+    answers: Object.fromEntries(['problems', 'pain', 'detail', 'year', 'year_more', 'dream', 'tried', 'fell', 'way', 'stop', 'chance', 'work', 'invest'].filter(k => ans[k]?.length && asks(k)).map(k => [k, ans[k]])),
   });
-  // the analysing screen: the answers are saved first, then the report is written (about 10 seconds)
-  const WAITING = ['קוראים שוב את מה שכתבת…', 'מחברים בין מה שכואב לבין מה שחלמת עליו…', 'בודקים איפה זה נתקע…', 'כמעט מוכן…'];
+  // the analysing screen: the answers are saved and the report comes right back, so the lines are here for a breath only
+  const WAITING = ['קוראים שוב את מה שכתבת…', 'מחברים בין מה שכואב לבין מה שחלמת עליו…', 'בודקים איפה זה נתקע…'];
+  const pause = ms => new Promise(done => setTimeout(done, ms));
   async function finish() {
     go(steps().length - 1);
     const line = $('#w-line', box), retry = $('#w-retry', box), spin = $('.spin', box);
     let i = 0;
-    const timer = setInterval(() => { i = Math.min(i + 1, WAITING.length - 1); line.textContent = WAITING[i]; }, 3200);
+    const timer = setInterval(() => { i = Math.min(i + 1, WAITING.length - 1); line.textContent = WAITING[i]; }, 1100);
     line.textContent = WAITING[0];
     const quiz = quizData();
+    const least = pause(3000);
     const f = await api({ stage: 'finish', token, quiz });
     const r = f.ok ? await loadReport(quiz) : f;
+    if (r.ok) await least;
     clearInterval(timer);
     if (f.ok) {
       setMinor(!!f.minor);
@@ -264,7 +310,7 @@
     if (!valid()) return;
     const s = steps()[cur];
     if (s.kind === 'details') return sendDetails();
-    if (s.id === 'activity') return finish();
+    if (steps()[cur + 1]?.kind === 'wait') return finish();
     go(cur + 1);
   }
   next.addEventListener('click', advance);
@@ -290,7 +336,12 @@
     if (t.id === 'f-age') { t.value = digits(t.value).slice(0, 2); ans.age = t.value; }
     if (t.id === 'q-phone') { t.value = digits(t.value).slice(0, 13); ans.phone = t.value; }
     if (t.id === 'f-text') ans[t.dataset.id] = t.value;
-    if (t.type === 'range') { ans[t.id] = Number(t.value); paintSliders(); }
+    if (t.dataset.num) { // 91.5 counts as 91
+      t.value = (t.value.match(/^\d{1,3}(?:[.,]\d?)?/) || [''])[0];
+      const v = parseInt(t.value, 10);
+      if (fits(t.dataset.num, v)) { ans[t.dataset.num] = v; paintSliders(); }
+    }
+    if (t.type === 'range') { ans[t.id] = Number(t.value); paintSliders(); numErr(); }
     sync();
   });
 
@@ -390,7 +441,7 @@
   }
   async function loadResult() {
     if (!state.result && !(token && await loadStatus() && state.result)) return show('quiz', true);
-    // closed the page before the report was written: it is written now
+    // the page closed in the middle: the report is taken now
     if (!state.report && state.door) {
       $('#r-late').hidden = false; $('#r-report').hidden = true;
       const r = await loadReport(quizData());

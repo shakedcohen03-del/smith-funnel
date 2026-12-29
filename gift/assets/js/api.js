@@ -32,7 +32,7 @@
         body: JSON.stringify({ ...payload, tracking: eventId ? { ...t, lead_event_id: eventId } : t, website: '' }),
       });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.ok) return { ok: true };
+      if (r.ok && j.ok) return { ok: true, token: j.token || '' }; // the token books a call on the done page (call.js)
       return { ok: false, message: ERRORS[j.error] || 'משהו השתבש בשליחה. נסה/י שוב בעוד רגע.' };
     } catch {
       return { ok: false, message: 'אין חיבור לאינטרנט כרגע. נסה/י שוב בעוד רגע.' };

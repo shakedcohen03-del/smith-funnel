@@ -10,7 +10,7 @@ import { readJson, send, clip, param, metaId, normalizeIsraeliMobile, rateLimite
 const TOKEN_RE = /^[a-z0-9]{10}$/;
 const TRACKING_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'ttclid', 'ttp', 'ref', 'lead_event_id'];
 const ACTIVITY = ['sit', 'light', 'train', 'active'];
-const KEYS = ['year', 'tried', 'fell', 'way', 'stop', 'chance'];
+const KEYS = ['year', 'tried', 'fell', 'way', 'stop', 'chance', 'invest'];
 const DOORS = ['call', 'self', 'later'], STUCK = ['want', 'decide', 'start', 'keep'];
 const one = (v, list) => (list.includes(v) ? v : null);
 
@@ -25,12 +25,13 @@ function pickReport(r) {
 // minor: under 18 (owner 26.12). They get the report, the page hides every coaching button
 const verdict = (b) => ({ result: pickResult(b.result), door: one(b.door, DOORS), stuck: one(b.stuck, STUCK), ...(b.minor === true ? { minor: true } : {}) });
 
-// the answers go up as keys and two open sentences; the CRM checks them again
+// the answers go up as keys and a few open lines; the CRM checks them again
 function pickQuiz(raw) {
   const q = raw && typeof raw === 'object' ? raw : {};
   const a = q.answers && typeof q.answers === 'object' ? q.answers : {};
   const answers = { problems: (Array.isArray(a.problems) ? a.problems : []).slice(0, 2).map((x) => clip(x, 20)), pain: clip(a.pain, 300), dream: clip(a.dream, 300), detail: clip(a.detail, 80) };
   for (const k of KEYS) { const v = clip(a[k], 20); if (v) answers[k] = v; }
+  for (const [k, max] of [['year_more', 300], ['work', 80]]) { const v = clip(a[k], max); if (v) answers[k] = v; }
   const quiz = {
     gender: gender(q.gender), age: n(q.age, 10, 90), height: n(q.height, 130, 230), weight: n(q.weight, 35, 300),
     activity: ACTIVITY.includes(q.activity) ? q.activity : '', answers,
@@ -125,13 +126,13 @@ export default async function handler(req, res) {
     }));
   }
 
-  // the personal report the AI writes (10-20 seconds the first time, then it is kept in the CRM)
+  // the personal report, ready-made texts by the answers. The CRM keeps it
   if (body.stage === 'report') {
     if (!TOKEN_RE.test(token)) return send(res, 400, { error: 'invalid_token' });
     if (rateLimited('bmi-report:' + ip, 6)) return send(res, 429, { error: 'rate_limited' });
     // the demo keeps nothing in the CRM, so its answers go up again
     const extra = demo.demo ? { ...demo, name: clip(body.name, 80), quiz: pickQuiz(body.quiz) } : {};
-    return upstream(res, { stage: 'report', token, ...extra }, 55000, (b) => ({ ...verdict(b), report: pickReport(b.report) }));
+    return upstream(res, { stage: 'report', token, ...extra }, 20000, (b) => ({ ...verdict(b), report: pickReport(b.report) }));
   }
 
   // one tap on a coaching button: the CRM moves the lead to "מתנה חינמית BMI תוכנית ליווי" and back to ליד חדש
