@@ -101,5 +101,21 @@
     s.days = r.days; s.booked = r.booked; s.call = r.phone || ''; s.hours = r.hours || ''; choose();
     if (s.booked || s.day) paint();
   }
+  // the free times are read again while the calendar is on the screen (owner 30.12: real time): an hour that someone else took
+  // disappears by itself. The visitor's choice stays, unless it is the hour that was taken
+  async function refresh() {
+    const off = () => document.visibilityState !== 'visible' || root.hidden || s.booked || !s.day || !!root.querySelector('[data-book].is-off') && !!s.time;
+    if (off()) return;
+    const was = JSON.stringify(s.days), r = await api({ stage: 'slots' });
+    if (!r.ok || !Array.isArray(r.days) || off() || JSON.stringify(r.days) === was) return;
+    const { day, time } = s;
+    s.days = r.days; choose(day);
+    if (!s.day) return;
+    if (time && s.day === day && s.days.find(d => d.ymd === day).times.includes(time)) s.time = time;
+    else if (time) s.note = 'השעה שבחרת נתפסה ממש עכשיו. יש עוד שעות פנויות:';
+    paint();
+  }
+  setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', refresh);
   window.CallCal = { open, token: TOKEN.test(params.get('t') || '') ? params.get('t') : '' };
 })();

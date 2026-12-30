@@ -238,8 +238,23 @@
       if (s.pending && known() && !c.booked) { c.day = s.pending.date; c.time = s.pending.time; return book(c.day, c.time); }
       if (c.booked || c.day) paint(); else root.hidden = true;
     }
+    /* the free times are read again while the calendar is on the screen: an hour that someone else took disappears by itself.
+       The visitor's choice stays, unless it is the hour that was taken */
+    async function refresh() {
+      if (root.hidden || c.booked || c.busy || !c.day) return;
+      const was = JSON.stringify(c.days), r = await api('slots', { token: s.token });
+      if (!r.ok || !Array.isArray(r.days) || root.hidden || c.booked || c.busy || JSON.stringify(r.days) === was) return;
+      const { day, time } = c, el = document.activeElement, mine = root.contains(el);
+      if (mine && el.name) return; // in the middle of typing name or phone: next round, and the booking checks again anyway
+      c.days = r.days; choose(day);
+      if (!c.day) return void (root.hidden = true);
+      if (time && c.day === day && c.days.find((d) => d.ymd === day).times.includes(time)) c.time = time;
+      else if (time) c.note = 'השעה שבחרת נתפסה ממש עכשיו. אלה השעות שנשארו:';
+      const at = mine && ['data-h', 'data-d', 'data-w'].find((k) => el.hasAttribute(k));
+      paint(at ? `[${at}="${el.getAttribute(at)}"]` : '');
+    }
     root.hidden = true;
-    return { open, wait: () => !s.token && hasForm() && root.dataset.open !== 'now' };
+    return { open, refresh, wait: () => !s.token && hasForm() && root.dataset.open !== 'now' };
   }
 
   /* the form */
@@ -344,6 +359,9 @@
       book: (d) => api('book', { token: s.token, date: d.date, time: d.time }),
     };
     scan();
+    const again = () => { if (document.visibilityState === 'visible') calendars.forEach((x) => x.cal.refresh()); };
+    setInterval(again, 30000);
+    document.addEventListener('visibilitychange', again);
     fire('smith:ready', { page, test: quiet });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
