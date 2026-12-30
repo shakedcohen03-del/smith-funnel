@@ -9,6 +9,9 @@
     },
     "api/bmi.js": {
       "maxDuration": 60
+    },
+    "api/kit.js": {
+      "maxDuration": 30
     }
   },
   "redirects": [
@@ -115,6 +118,29 @@
       ],
       "destination": "/join",
       "permanent": false
+    },
+    {
+      "source": "/",
+      "missing": [
+        {
+          "type": "host",
+          "value": "www.yachadsmith.com"
+        },
+        {
+          "type": "host",
+          "value": "yachadsmith.com"
+        },
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        },
+        {
+          "type": "host",
+          "value": "localhost"
+        }
+      ],
+      "destination": "/page",
+      "permanent": false
     }
   ],
   "rewrites": [
@@ -185,6 +211,18 @@
     {
       "source": "/gym/book",
       "destination": "/gym/index"
+    },
+    {
+      "source": "/p/:slug",
+      "destination": "/api/page?slug=:slug"
+    },
+    {
+      "source": "/page",
+      "destination": "/api/page"
+    },
+    {
+      "source": "/media/:file*",
+      "destination": "/api/media?file=:file*"
     }
   ],
   "headers": [
