@@ -43,7 +43,7 @@ function waiting(me, tot) { const n = tot === 1 ? 'מחכים לעוד מתאמ�
 
 const SCREENS = {
   lobby: (m, me) => waiting(me, m.tot),
-  intro: (m) => { screen('intro', `<p class="no">${m.x > 1 ? 'נקודות כפולות' : `משחק ${m.gi} מתוך ${m.gt}`}</p><h1>${m.title}</h1><p>${m.how}</p>`); if (/אוכל/.test(m.how)) return; if (/חלבון שנופל/.test(m.how)) loadFood(); },
+  intro: (m) => { screen('intro', `<p class="no">${m.x > 1 ? 'נקודות כפולות' : `משחק ${m.gi} מתוך ${m.gt}`}</p><h1>${m.title}</h1><p>${m.how}</p>`); if (m.g === 'catch' || m.g === 'react') loadFood(); if (m.g === 'weigh') ['scale', 'rice', 'oats', 'almonds'].forEach((k) => { new Image().src = `/game/assets/img/w-${k}.webp`; }); },
   read: (m) => screen('read', `<p class="no">שאלה ${m.i} מתוך ${m.of}</p><h2>${m.q}</h2><p class="sub">מתכוננים</p>`),
   q: (m) => {
     screen('q', `<div class="tbar"><i></i></div><h2>${m.q}</h2><div class="opts">${m.o.map((t, i) => `<button type="button" class="opt ${PLATES[i][1]}" data-i="${i}">${plate(i)}<span>${t}</span></button>`).join('')}</div>`); timer();
@@ -61,33 +61,39 @@ const SCREENS = {
   calr: (m, me) => { const d = me[3] == null ? null : Math.abs(me[3] - m.v); buzz(d != null && d <= 20 ? [30, 40, 60] : 60); screen(`rev ${me[2] > 0 ? 'good' : 'bad'}`, `<h1><span dir="ltr">${m.v}</span> קלוריות</h1>${d == null ? '<p>לא נשלח ניחוש</p>' : `${plus(me[2])}<p class="sub">${d ? `ניחשת ${me[3]}. פספוס של ${d}.` : 'פגיעה מדויקת!'}</p>`}`); },
   count: (m) => { SCREENS['_' + m.g]?.(m); app.insertAdjacentHTML('beforeend', '<div class="cd"><b></b></div>'); const b = $('.cd b'), f = () => { const s = clamp(Math.ceil((end - now()) / 1000), 1, 3); if (b.textContent !== String(s)) { b.textContent = s; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; buzz(20); } }; f(); const iv = setInterval(f, 60); stop = () => clearInterval(iv); },
   live: (m) => { $('.cd')?.remove(); buzz(80); if (!app.classList.contains('g-' + m.g)) SCREENS['_' + m.g](m); timer(); PLAY[m.g](m); },
-  wait: () => { if (!app.className.startsWith('g-') && app.className !== 'plank') screen('msg', '<h1>רגע...</h1><p>אוספים תוצאות</p>'); else app.classList.add('over'); },
+  wait: () => { if (!app.className.startsWith('g-') && !app.classList.contains('weigh')) screen('msg', '<h1>רגע...</h1><p>אוספים תוצאות</p>'); else app.classList.add('over'); },
   res: (m, me) => screen(`rev ${me[2] > 0 ? 'good' : 'bad'}`, `<h1>${me[2] > 0 ? 'יפה!' : 'בסיבוב הבא'}</h1>${plus(me[2])}<p class="sub">התוצאות על המסך הגדול</p>`),
   board: (m, me) => screen('rank', `<p class="no">המקום שלך</p><p class="huge" dir="ltr">${me[1]}</p><p>מתוך ${m.tot}</p>${me[2] ? `<p class="plus" dir="ltr">+${me[2]}</p><p class="sub">במשחק האחרון</p>` : ''}`),
   pod: () => screen('msg', '<h1>עיניים למסך</h1><p>עוד רגע יודעים מי ניצח</p>'),
   end: (m, me) => { buzz(me[1] <= 3 ? [60, 50, 60, 50, 200] : 80); screen('rank end', `<p class="no">${me[1] === 1 ? 'ניצחון!' : 'סיימת במקום'}</p><p class="huge" dir="ltr">${me[1]}</p><p><b dir="ltr">${me[0].toLocaleString('en')}</b> נקודות</p>${(m.aw?.[pid] || []).map((t) => `<p class="title">${t}</p>`).join('')}`); },
-  pready: (m) => screen('intro', `<p class="no">סיבוב ${m.i} מתוך ${m.of}</p><h1><span dir="ltr">${m.s}</span> שניות</h1><p>עוד רגע מחזיקים. סופרים בלב ומשחררים בדיוק בזמן.</p>`),
-  plank: (m) => {
-    screen('plank', `<div class="pad"><b>${m.s} שניות</b><span>לחצו והחזיקו</span></div>`); buzz(60); const pad = $('.pad'), n = m.n; let t0 = 0, id = null;
-    const rel = () => { if (!t0 || last?.n === n) return; const v = Math.round(now() - t0); last = { n }; report({ t: 'a', v, ms: v }); buzz(30); pad.className = 'pad out'; pad.innerHTML = '<b>שוחרר</b><span>התוצאה מיד על המסך</span>'; };
-    pad.onpointerdown = (e) => { if (t0 || last?.n === n) return; e.preventDefault(); id = e.pointerId; try { pad.setPointerCapture(id); } catch {} t0 = now(); up({ t: 'p', n, v: 1 }); pad.classList.add('on'); $('span', pad).textContent = 'מחזיקים...'; buzz(20); };
-    pad.onpointerup = pad.onpointercancel = (e) => { if (e.pointerId === id) rel(); }; const t = setTimeout(rel, Math.max(0, end - now() - 600)); stop = () => clearTimeout(t);
+  wready: (m) => screen('intro', `<p class="no">סיבוב ${m.i} מתוך ${m.of}</p><h1><span dir="ltr">${m.g}</span> גרם</h1><p><b>${m.name}</b></p><p>עוד רגע מחזיקים את האצבע ושופכים. משחררים בדיוק בכמות.</p>`),
+  weigh: (m) => {
+    screen('weigh', `<p class="goal"><b><span dir="ltr">${m.g}</span> גרם</b><span>${m.name}</span></p><div class="bowl"><canvas></canvas><img class="heap" src="/game/assets/img/w-${m.id}.webp" alt=""><img class="scale" src="/game/assets/img/w-scale.webp" alt=""><b class="lcd" dir="ltr">0</b></div><p class="hint">לחצו והחזיקו כדי לשפוך</p>`); buzz(60);
+    const n = m.n, lcd = $('.lcd'), heap = $('.heap'), hint = $('.hint'), grams = () => ((now() - t0) / 1000) * m.v, stream = pour($('canvas'), m.id); let t0 = 0, id = null, raf = 0;
+    const draw = (g) => heap.style.setProperty('--h', 1 - Math.exp((-1.15 * g) / m.g)), frame = () => { const g = grams(); draw(g); if (g < m.g / 2) lcd.textContent = Math.round(g); else if (!app.classList.contains('dark')) { app.classList.add('dark'); lcd.textContent = '???'; hint.textContent = 'המשקל נכבה, לפי התחושה'; buzz(40); } raf = requestAnimationFrame(frame); };
+    const rel = () => { if (!t0 || last?.n === n) return; const v = Math.round(grams() * 10) / 10; last = { n }; report({ t: 'a', v, ms: 0 }); cancelAnimationFrame(raf); stream.stop(); draw(v); buzz(30); app.classList.remove('dark', 'on'); app.classList.add('out'); lcd.textContent = v; hint.textContent = 'ננעל. התוצאה מיד על המסך'; };
+    const press = (e) => { e.preventDefault(); if (t0 || last?.n === n) return; id = e.pointerId; t0 = now(); up({ t: 'p', n, v: 1 }); app.classList.add('on'); hint.textContent = 'משחררים בדיוק בכמות'; buzz(20); stream.start(); frame(); }, lift = (e) => { if (e.pointerId === id) rel(); };
+    app.addEventListener('pointerdown', press); addEventListener('pointerup', lift); addEventListener('pointercancel', lift); if (last?.n === n) hint.textContent = 'כבר נשפך';
+    const t = setTimeout(rel, Math.max(0, end - now() - 600)); stop = () => { clearTimeout(t); cancelAnimationFrame(raf); stream.stop(); app.removeEventListener('pointerdown', press); removeEventListener('pointerup', lift); removeEventListener('pointercancel', lift); };
   },
-  rready: (m) => screen('intro', `<p class="no">הזנקה ${m.i} מתוך ${m.of}</p><h1>היכון</h1><p>אצבע מעל המסך. לוחצים רק כשהוא נהיה ירוק.</p>`),
+  rready: (m) => screen('react get', `<p class="no">סיבוב ${m.i} מתוך ${m.of}</p>${dishes(m)}<b class="cue">היכון</b>`),
   react: (m) => {
-    screen('react', '<b>חכו...</b>'); const n = m.n; let g = 0; const at = Math.max(50, m.delay - (m.dur - m.left));
-    const t = setTimeout(() => requestAnimationFrame(() => { if (last?.n === n) return; app.classList.add('go'); $('b', app).textContent = 'עכשיו!'; g = now(); }), at);
-    const tap = (e) => { e.preventDefault(); if (last?.n === n) return; last = { n }; let v = g ? Math.round(now() - g) : -1; if (v < 100) { v = -1; g = 0; } report({ t: 'a', v, ms: v }); buzz(g ? 30 : 200); app.classList.remove('go'); app.classList.add(g ? 'hit' : 'false'); $('b', app).innerHTML = g ? `<span dir="ltr">${(v / 1000).toFixed(3)}</span> שניות` : 'זינוק מוקדם'; };
+    screen('react', `${dishes(m)}<b class="cue">חכו לירוק</b>`); const n = m.n, cue = $('.cue'); let g = 0; const at = Math.max(50, m.delay - (m.dur - m.left));
+    const t = setTimeout(() => requestAnimationFrame(() => { if (last?.n === n) return; app.classList.add('go'); cue.textContent = 'על החלבון!'; g = now(); }), at);
+    const tap = (e) => {
+      e.preventDefault(); if (last?.n === n) return; last = { n }; const side = e.clientX < innerWidth / 2 ? 0 : 1; let v = g ? Math.round(now() - g) : -1; if (v < 100) v = -1; else if (side !== m.side) v = -2;
+      report({ t: 'a', v, ms: 0 }); buzz(v > 0 ? 30 : 200); app.classList.remove('go'); app.classList.add(v > 0 ? 'hit' : 'false'); if (v !== -1) { app.classList.add('open'); app.querySelectorAll('.dish')[side].classList.add('mine'); } cue.innerHTML = v > 0 ? `<span dir="ltr">${(v / 1000).toFixed(3)}</span> שניות` : v === -2 ? "זה ג'אנק!" : 'מוקדם מדי'; };
     app.addEventListener('pointerdown', tap); stop = () => { clearTimeout(t); app.removeEventListener('pointerdown', tap); };
   },
-  /* the three tapping games are drawn already during the 3-2-1 */
+  /* these games are drawn already during the 3-2-1 */
   _lift: () => screen('g-lift', '<div class="tbar"><i></i></div><p class="kg"><b dir="ltr">20</b><span>ק"ג</span></p><div class="barbell"><span class="stack"></span><span class="rod"></span><span class="stack r"></span></div><p class="hint">לוחצים בכל מקום, הכי מהר שאפשר</p>'),
   _run: () => screen('g-run', '<div class="tbar"><i></i></div><p class="kg"><b dir="ltr">0</b><span>מטר</span></p><div class="way"><i></i></div><div class="feet" dir="ltr"><button type="button" data-f="0">שמאל</button><button type="button" data-f="1">ימין</button></div>'),
+  _balance: () => { const side = '<i class="p25"></i><i class="p20"></i>'; screen('g-balance', `<div class="tbar"><i></i></div><p class="kg"><b dir="ltr">0.0</b></p><div class="man"><div class="tilt"><div class="barbell"><span class="stack">${side}</span><span class="rod"></span><span class="stack r">${side}</span></div></div><img src="/game/assets/img/a${av}.webp" alt=""></div><div class="feet" dir="ltr"><button type="button"><i>▲</i>שמאל</button><button type="button"><i>▲</i>ימין</button></div>`); },
   _catch: () => { loadFood(); screen('g-catch', '<div class="tbar"><i></i></div><p class="kg"><b dir="ltr">0</b></p><canvas></canvas>'); },
 };
 
 /* ---------- tapping games ---------- */
-function reporter(m, get) { const n = m.n, iv = setInterval(() => S.n === n && now() < end && up({ t: 'p', n, v: get() }), m.tick); return () => clearInterval(iv); }
+function reporter(m, get) { const n = m.n, iv = setInterval(() => S.n === n && now() < end && get() != null && up({ t: 'p', n, v: get() }), m.tick); return () => clearInterval(iv); }
 const finals = (m, get) => { const t = setTimeout(() => { pend = { t: 'f', n: m.n, v: get(), ms: 0 }; up(pend); buzz([60, 40, 60]); app.classList.add('over'); }, Math.max(0, end - now())); return () => clearTimeout(t); };
 const PLAY = {
   lift(m) {
@@ -100,6 +106,22 @@ const PLAY = {
     const step = (e) => { const d = e.target.closest('[data-f]'); if (!d) return; e.preventDefault(); if (done || now() > end) return; const f = +d.dataset.f; if (f === foot) { d.classList.remove('no'); void d.offsetWidth; d.classList.add('no'); return; } if (now() - lastT < 45) return; lastT = now(); foot = f; v++; b.textContent = v; way.style.setProperty('--at', v / 100); feet[f].classList.remove('go'); feet[1 - f].classList.add('go'); if (v % 5 === 0) buzz(8);
       if (v >= 100) { done = true; const ms = Math.round(now() - t0); pend = { t: 'f', n: m.n, v: 100, ms }; up(pend); buzz([60, 40, 120]); app.classList.add('over'); $('.kg').innerHTML = `<b dir="ltr">${(ms / 1000).toFixed(2)}</b><span>שניות</span>`; } };
     feet.forEach((x) => x.classList.add('go')); app.addEventListener('pointerdown', step); const a = reporter(m, () => v), t = setTimeout(() => { if (!done) { pend = { t: 'f', n: m.n, v, ms: 0 }; up(pend); app.classList.add('over'); } }, Math.max(0, end - now())); stop = () => { app.removeEventListener('pointerdown', step); a(); clearTimeout(t); };
+  },
+  // the same pushes for everyone, from one seed. Tuned with simulated people: hands off falls after 5 seconds, an average player holds about 19
+  balance(m) {
+    const DT = 1 / 120, T = m.s, start = end - S.dur, tilt = $('.tilt'), num = $('.kg b'), keys = app.querySelectorAll('.feet button'), held = new Map(); let seed = m.seed, a = 0, w = 0, t = Math.max(0, (now() - start) / 1000), on = true, out = false;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, ph = [rnd() * 6.283, rnd() * 6.283, rnd() * 6.283];
+    const done = (ms) => { out = true; pend = { t: 'f', n: m.n, v: Math.round(a * 100), ms }; up(pend); };
+    const press = (e) => { e.preventDefault(); held.set(e.pointerId, e.clientX < innerWidth / 2 ? 0 : 1); }, free = (e) => held.delete(e.pointerId);
+    (function f() {
+      if (!on || out) return; const to = Math.min(T, (now() - start) / 1000), hs = [...held.values()], u = (hs.includes(0) ? 1 : 0) - (hs.includes(1) ? 1 : 0); keys.forEach((b, i) => b.classList.toggle('go', hs.includes(i)));
+      for (; t < to; t += DT) { const k = t / T, push = (0.3 + 0.6 * k) * (Math.sin(t * 1.1 + ph[0]) + 0.7 * Math.sin(t * 1.9 + ph[1]) + 0.5 * Math.sin(t * 3.1 + ph[2])); w += ((0.8 + 4 * k) * a + push + u * 3 - 1.5 * w) * DT; a += w * DT; if (Math.abs(a) >= 1) break; }
+      num.textContent = t.toFixed(1); tilt.style.setProperty('--a', `${a * 28}deg`); app.style.setProperty('--risk', clamp((Math.abs(a) - 0.35) / 0.65, 0, 1));
+      if (Math.abs(a) >= 1) { done(Math.round(t * 1000)); app.classList.add('down'); tilt.style.setProperty('--a', `${Math.sign(a) * 48}deg`); buzz([120, 60, 200]); $('.feet').innerHTML = '<p class="fell">המוט נפל. עיניים למסך</p>'; return; }
+      if (t >= T) { done(T * 1000); app.classList.add('over'); buzz([60, 40, 60]); return; } requestAnimationFrame(f);
+    })();
+    app.addEventListener('pointerdown', press); addEventListener('pointerup', free); addEventListener('pointercancel', free); const r = reporter(m, () => (out || document.hidden ? null : Math.round(a * 100)));
+    stop = () => { on = false; r(); app.removeEventListener('pointerdown', press); removeEventListener('pointerup', free); removeEventListener('pointercancel', free); };
   },
   catch(m) {
     const c = $('canvas'), x = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight, b = $('.kg b'); c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr);
@@ -114,6 +136,13 @@ const PLAY = {
     c.addEventListener('pointerdown', tap); const a = reporter(m, () => v), f2 = finals(m, () => v); stop = () => { on = false; a(); f2(); };
   },
 };
+const dishes = (m) => `<div class="pair" dir="ltr">${[0, 1].map((k) => `<div class="dish"><img class="fd" src="/game/assets/img/${k === m.side ? `g${m.good}` : `b${m.bad}`}.webp" alt=""><img class="lid" src="/game/assets/img/lid.webp" alt=""></div>`).join('')}</div>`;
+/* food falling into the bowl */
+function pour(c, id) {
+  const x = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight, [col, w, h, per] = { rice: ['#F2EFE6', 3, 8, 5], oats: ['#D9B98A', 8, 6, 2.2], almonds: ['#9A5A2B', 10, 17, 0.55] }[id]; c.width = W * dpr; c.height = H * dpr; x.scale(dpr, dpr); let on = false, live = true, due = 0; const a = [];
+  const f = () => { if (!live) return; if (on) for (due += per; due >= 1; due--) a.push({ x: W / 2 + (Math.random() - 0.5) * W * 0.16, y: -20, v: 5 + Math.random() * 3, r: Math.random() * 6, s: 0.85 + Math.random() * 0.4 }); x.clearRect(0, 0, W, H); x.fillStyle = col; for (let i = a.length - 1; i >= 0; i--) { const o = a[i]; o.v += 0.55; o.y += o.v; o.r += 0.12; if (o.y > H) { a.splice(i, 1); continue; } x.save(); x.translate(o.x, o.y); x.rotate(o.r); x.beginPath(); x.ellipse(0, 0, (w * o.s) / 2, (h * o.s) / 2, 0, 0, 6.3); x.fill(); x.restore(); } if (on || a.length) requestAnimationFrame(f); else live = false; };
+  return { start() { on = true; live = true; f(); }, stop() { on = false; } };
+}
 const FOOD = {}; function loadFood() { for (const k of ['g', 'b']) for (let i = 0; i < 6; i++) if (!FOOD[k + i]) { const im = FOOD[k + i] = new Image(); im.src = `/game/assets/img/${k}${i}.webp`; } }
 
 /* ---------- entering ---------- */

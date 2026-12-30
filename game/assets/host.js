@@ -46,8 +46,8 @@ function onPlayer(p, m) {
   if (m.t === 'hi') welcome(p);
   else if (m.t === 'av' && S.ph === 'lobby') { p.av = freeAvatar(p.av); drawPlayers(); push(); }
   else if (m.t === 'a') { if (m.n === S.n && !ans.has(p.id)) { ans.set(p.id, { v: Number(m.v), ms: Math.max(0, Number(m.ms) || 0) }); Snd.fx('pop', 0.35, 1.3); answered(); } tell(p.id, { t: 'ack', n: m.n }); }
-  else if (m.t === 'p' && m.n === liveN) p.live = Number(m.v) || 0;
-  else if (m.t === 'f' && m.n === liveN) { p.live = Number(m.v) || 0; p.fin = Number(m.ms) || 0; tell(p.id, { t: 'ack', n: m.n }); }
+  else if (m.t === 'p' && m.n === liveN) { p.at = now(); if (!p.fin) p.live = Number(m.v) || 0; }
+  else if (m.t === 'f' && m.n === liveN) { if (!p.fin) { p.live = Number(m.v) || 0; p.fin = Number(m.ms) || 0; } tell(p.id, { t: 'ack', n: m.n }); }
 }
 function kick(id) { if (!G.players.has(id)) return; G.banned.add(id); tell(id, { t: 'kick' }); G.players.delete(id); ans.delete(id); setTimeout(() => rt.leave(topic('u:' + id)), 600); Snd.fx('whoosh', 0.6); drawPlayers(); save(); }
 setInterval(() => { let ch = false; for (const p of G.players.values()) { const on = now() - p.seen < ON_MS && p.seen > 0; if (on !== p.on) { p.on = on; ch = true; } } if (ch) drawPlayers(); }, 1000);
@@ -115,7 +115,7 @@ async function play(from) {
 }
 const give = (p, pts) => { pts = Math.round(pts); p.delta = pts; p.round = (p.round || 0) + pts; p.pts += pts; };
 async function intro(p, i) {
-  Snd.music(p.m); Snd.duck(500); Snd.fx('sub_boom', 1); state('intro', { title: p.t, how: p.h, x: p.x || 1, gi: i + 1, gt: PROGRAM.length }, 8000);
+  Snd.music(p.m); Snd.duck(500); Snd.fx('sub_boom', 1); state('intro', { g: p.g, title: p.t, how: p.h, x: p.x || 1, gi: i + 1, gt: PROGRAM.length }, 8000);
   show('intro', `<p class="no">${p.x ? 'נקודות כפולות' : `משחק ${i + 1}`}</p><h1>${p.t}</h1><p class="how">${p.h}</p><div class="fuse"><i></i></div>`); await hold(8000);
 }
 function draw(kind, all) { let d = G.deck[kind]; if (!d?.length) d = G.deck[kind] = shuffle([...all.keys()]); return all[d.pop()]; }
@@ -196,29 +196,46 @@ async function hunt(p) {
   const max = Math.max(1, ...list().map((x) => x.live)); for (const x of G.players.values()) { x.round = 0; x.x = x.live; give(x, (1000 * Math.max(0, x.live)) / max); x.st.catch = x.live; }
   await results('ציידי החלבון', list().sort((x, y) => y.live - x.live).map((x) => ({ p: x, v: x.live === 1 ? 'חלבון אחד' : `${x.live} חלבונים` })));
 }
-/* blind plank */
-async function plank(p) {
-  for (let i = 0; i < p.r.length; i++) {
-    const s = p.r[i]; ans.clear(); for (const x of G.players.values()) x.live = 0;
-    state('pready', { s, i: i + 1, of: p.r.length }, 3500); Snd.fx('riser_1_5s', 0.8); show('plank', `<div class="top"><span class="step">סיבוב ${i + 1} מתוך ${p.r.length}</span></div><p>מחזיקים בדיוק</p><h1><b dir="ltr">${s}</b> שניות</h1><p class="hint">בלי שעון. סופרים בלב.</p><div class="holders"></div>`); await hold(3500); Snd.go();
-    const box = $('.holders'), a = list().sort((x, y) => x.joined - y.joined); box.innerHTML = a.map((x) => `<span class="h" data-id="${x.id}">${face(x)}</span>`).join(''); $('.hint').textContent = 'לוחצים ומחזיקים את האצבע על המסך';
-    const T = (s + 8) * 1000; liveN = state('plank', { s, tick: 9999 }, T); const iv = setInterval(() => a.forEach((x) => { const d = $(`[data-id="${x.id}"]`, box); if (d) { d.classList.toggle('on', !!x.live && !ans.has(x.id)); d.classList.toggle('out', ans.has(x.id)); } }), 120);
+/* the bar tilts and everyone keeps it level; the last one standing wins */
+async function balance(p) {
+  const a = list().sort((x, y) => x.joined - y.joined), n = a.length, cols = n <= 4 ? n : n <= 10 ? 5 : n <= 18 ? 6 : n <= 32 ? 8 : 10; let t0 = 0;
+  const up = (x) => x.on && !x.fin && now() - (x.at || 0) < 4000, left = () => a.filter(up).length;
+  show('balance', `<div class="top"><h2>${p.t}</h2><p class="left"><b dir="ltr">${n}</b><span>עדיין מחזיקים</span></p>${clock()}</div><div class="gym" style="--cols:${cols};--rows:${Math.ceil(n / cols)}">${a.map((x) => `<div class="lifter" data-id="${x.id}"><div class="man"><div class="tilt"><div class="barbell">${bar(60)}</div></div>${face(x)}</div><span class="nm">${esc(x.name)}</span><em dir="ltr"></em></div>`).join('')}</div>`);
+  const t = new Map(a.map((x) => { const d = $(`[data-id="${x.id}"]`); return [x, { d, tilt: $('.tilt', d), v: 0 }]; })), num = $('.left b');
+  await live('balance', p, () => {
+    if (!t0) { t0 = now(); for (const x of a) x.at = t0; } num.textContent = left();
+    for (const [x, u] of t) { if (u.out) continue; if (x.fin && x.fin < p.s * 1000) { u.out = 1; u.d.classList.add('down'); u.d.lastElementChild.textContent = (x.fin / 1000).toFixed(1); u.tilt.style.setProperty('--a', `${x.live < 0 ? -48 : 48}deg`); Snd.fx('impact', 0.7, 1.2); continue; } u.v += (x.live - u.v) * 0.12; u.tilt.style.setProperty('--a', `${u.v * 0.28}deg`); u.d.classList.toggle('risk', Math.abs(u.v) > 60); }
+  }, { seed: Math.floor(Math.random() * 1e9) }, () => t0 && now() - t0 > 1500 && left() <= (n > 1 ? 1 : 0));
+  const stood = Math.min(p.s * 1000, Math.round(now() - t0 - 1600)); for (const x of a) if (up(x) || (!x.fin && x.on && now() - x.at < 6000)) x.fin = Math.max(stood, ...a.map((y) => y.fin));
+  const max = Math.max(1, ...a.map((x) => x.fin)); for (const x of G.players.values()) { x.round = 0; x.x = x.fin; give(x, (1000 * x.fin) / max); if (x.fin) x.st.bal = x.fin; }
+  await results('מי החזיק הכי הרבה זמן', list().sort((x, y) => y.fin - x.fin).map((x) => ({ p: x, v: x.fin ? `${(x.fin / 1000).toFixed(1)} שניות` : '0 שניות' })));
+}
+/* pouring food by feel, up to the amount in the menu */
+const bowl = (w, lcd) => `<div class="bowl"><img class="heap" src="/game/assets/img/w-${w.id}.webp" alt=""><img class="scale" src="/game/assets/img/w-scale.webp" alt=""><b class="lcd" dir="ltr">${lcd}</b></div>`;
+async function weigh(p) {
+  for (let i = 0; i < WEIGH.length; i++) {
+    const w = WEIGH[i], info = { id: w.id, name: w.n, g: w.g, v: w.v, i: i + 1, of: WEIGH.length }; ans.clear(); for (const x of G.players.values()) x.live = 0;
+    state('wready', info, 3500); Snd.fx('riser_1_5s', 0.8); show('weigh', `<div class="top"><span class="step">סיבוב ${i + 1} מתוך ${WEIGH.length}</span></div><div class="txt"><p>בתפריט כתוב</p><h1><b dir="ltr">${w.g}</b> גרם</h1><h2>${w.n}</h2><p class="hint">מתכוננים</p></div>${bowl(w, w.g)}<div class="holders" style="--f:${G.players.size <= 20 ? 1.35 : G.players.size <= 44 ? 0.95 : 0.8}rem"></div>`); await hold(3500); Snd.go();
+    const box = $('.holders'), a = list().sort((x, y) => x.joined - y.joined); box.innerHTML = a.map((x) => `<span class="h" data-id="${x.id}">${face(x)}</span>`).join(''); $('.hint').textContent = 'מחזיקים אצבע ושופכים, משחררים בדיוק בכמות';
+    const T = (w.g / w.v + 8) * 1000; liveN = state('weigh', { ...info, tick: 9999 }, T); const iv = setInterval(() => a.forEach((x) => { const d = $(`[data-id="${x.id}"]`, box); if (d) { d.classList.toggle('on', !!x.live && !ans.has(x.id)); d.classList.toggle('out', ans.has(x.id)); } }), 120);
     try { await run(T, { until: everyone }); state('wait', {}, 900); await run(900); } finally { clearInterval(iv); }
-    const rows = []; for (const x of G.players.values()) { const r = ans.get(x.id); x.delta = 0; x.x = r ? r.v : null; if (!r) continue; const err = Math.abs(r.v / 1000 - s); give(x, (1000 / p.r.length) * Math.max(0, 1 - Math.max(0, err - 0.05) / (s * 0.45))); x.st.plank = Math.min(x.st.plank ?? 99, err); rows.push({ p: x, err, v: `${(r.v / 1000).toFixed(2)} שניות` }); }
-    await results(`היעד: ${s} שניות`, rows.sort((x, y) => x.err - y.err));
+    const rows = []; for (const x of G.players.values()) { const r = ans.get(x.id); x.delta = 0; x.x = r ? r.v : null; if (!r) continue; const err = Math.abs(r.v - w.g) / w.g; give(x, (1000 / WEIGH.length) * Math.max(0, 1 - Math.max(0, err - 0.01) / 0.45)); x.st.weigh = Math.min(x.st.weigh ?? 9, err); rows.push({ p: x, err, v: `${r.v.toFixed(1)} גרם` }); }
+    await results(`היעד: ${w.g} גרם ${w.n}`, rows.sort((x, y) => x.err - y.err));
   }
 }
-/* false start */
+/* two covered plates: when it turns green the lids go up, and the first to tap the protein wins */
 async function react(p) {
+  const gs = [0, ...shuffle([1, 2, 3, 4, 5])], bs = [0, ...shuffle([1, 2, 3, 4, 5])]; // the first round is always chicken breast against a donut
   for (let i = 0; i < p.n; i++) {
-    ans.clear(); const delay = 2200 + Math.random() * 3800; state('rready', { i: i + 1, of: p.n }, 2500); show('react', `<div class="top"><span class="step">הזנקה ${i + 1} מתוך ${p.n}</span></div><div class="light"><b>היכון</b></div><p class="hint">לוחצים רק כשהטלפון נהיה ירוק</p>`); await hold(2500);
-    state('react', { delay: Math.round(delay) }, delay + 2600); $('.light').classList.add('red'); $('.light b').textContent = 'חכו'; Snd.music(null); const e = epoch;
-    const go = setTimeout(() => { if (e === epoch && $('.light')) { $('.light').className = 'light green'; $('.light b').textContent = 'עכשיו!'; Snd.go(); } }, delay); await run(delay + 2600, { until: everyone }).finally(() => clearTimeout(go));
-    Snd.music(p.m); const rows = []; for (const x of G.players.values()) { const r = ans.get(x.id); x.delta = 0; x.x = r ? r.v : null; if (!r) continue; const ok = r.v > 0; if (ok) { give(x, (1000 / p.n) * clamp(1 - (r.v - 200) / 700, 0.1, 1)); x.st.react = Math.min(x.st.react ?? 9999, r.v); } rows.push({ p: x, k: ok ? r.v : 1e6, v: ok ? `${(r.v / 1000).toFixed(3)} שניות` : 'זינוק מוקדם' }); }
-    await results('מי זינק ראשון', rows.sort((x, y) => x.k - y.k));
+    const g = gs[i % 6], b = bs[i % 6], side = Math.random() < 0.5 ? 0 : 1, info = { good: g, bad: b, side }, dish = (k) => `<div class="dish"><img class="fd" src="/game/assets/img/${k === side ? `g${g}` : `b${b}`}.webp" alt=""><img class="lid" src="/game/assets/img/lid.webp" alt=""></div>`;
+    ans.clear(); const delay = 2200 + Math.random() * 3800; state('rready', { ...info, i: i + 1, of: p.n }, 2500); show('react', `<div class="top"><span class="step">סיבוב ${i + 1} מתוך ${p.n}</span></div><div class="pair" dir="ltr">${dish(0)}${dish(1)}</div><p class="cue">היכון</p>`); await hold(2500);
+    state('react', { ...info, delay: Math.round(delay) }, delay + 2600); view.classList.add('red'); $('.cue').textContent = 'חכו לירוק'; Snd.music(null); const e = epoch;
+    const go = setTimeout(() => { if (e === epoch && $('.pair')) { view.className = 'react green'; $('.cue').textContent = 'על החלבון!'; Snd.go(); } }, delay); await run(delay + 2600, { until: everyone }).finally(() => clearTimeout(go));
+    Snd.music(p.m); const rows = []; for (const x of G.players.values()) { const r = ans.get(x.id); x.delta = 0; x.x = r ? r.v : null; if (!r) continue; const ok = r.v > 0; if (ok) { give(x, (1000 / p.n) * clamp(1 - (r.v - 300) / 1000, 0.1, 1)); x.st.react = Math.min(x.st.react ?? 9999, r.v); } rows.push({ p: x, k: ok ? r.v : r.v === -2 ? 1e6 : 2e6, v: ok ? `${(r.v / 1000).toFixed(3)} שניות` : r.v === -2 ? `${JUNK[b]}!` : 'מוקדם מדי' }); }
+    await results(`מי תפס ראשון את ${GOOD[g]}`, rows.sort((x, y) => x.k - y.k));
   }
 }
-const GAMES = { trivia: (p) => quiz(p, 'trivia', TRIVIA), swap: (p) => quiz(p, 'swap', SWAPS), cal: calories, lift, run: sprint, catch: hunt, plank, react };
+const GAMES = { trivia: (p) => quiz(p, 'trivia', TRIVIA), swap: (p) => quiz(p, 'swap', SWAPS), cal: calories, lift, run: sprint, catch: hunt, balance, weigh, react };
 
 /* standings after every game */
 async function board() {
@@ -229,9 +246,9 @@ async function board() {
 function titles() {
   const pick = (name, val, best, text) => { const a = list().filter((p) => val(p) != null); if (!a.length) return; const p = a.reduce((m, x) => (best(val(x), val(m)) ? x : m)); G.awards.push({ p, name, text: text(val(p)) }); }; G.awards = [];
   const hi = (a, b) => a > b, lo = (a, b) => a < b, avg = (a) => a.reduce((s, x) => s + x, 0) / a.length;
-  pick('כוח מתפרץ', (p) => p.st.kg || null, hi, (v) => `${v.toLocaleString('en')} ק"ג ביחד`); pick('רגליים של ספרינטר', (p) => p.st.run, lo, (v) => `${(v / 1000).toFixed(2)} שניות`);
+  pick('כוח מתפרץ', (p) => p.st.kg || null, hi, (v) => `${v} ק"ג על המוט`); pick('רגליים של ספרינטר', (p) => p.st.run, lo, (v) => `${(v / 1000).toFixed(2)} שניות`);
   pick('מחשבון קלוריות אנושי', (p) => (p.st.cal?.length >= 3 ? avg(p.st.cal) : null), lo, (v) => `טעות ממוצעת של ${Math.round(v)}`); pick('ראש של מאמן', (p) => (p.st.trivia || 0) + (p.st.swap || 0) || null, hi, (v) => `${v} תשובות נכונות`);
-  pick('צייד החלבון', (p) => (p.st.catch > 0 ? p.st.catch : null), hi, (v) => `${v} חלבונים`); pick('שעון שוויצרי', (p) => p.st.plank, lo, (v) => `פספוס של ${v.toFixed(2)} שניות`); pick('האצבע המהירה', (p) => p.st.react, lo, (v) => `${(v / 1000).toFixed(3)} שניות`);
+  pick('צייד החלבון', (p) => (p.st.catch > 0 ? p.st.catch : null), hi, (v) => `${v} חלבונים`); pick('יציבות של סלע', (p) => p.st.bal, hi, (v) => `${(v / 1000).toFixed(1)} שניות עם המוט`); pick('יד של שף', (p) => p.st.weigh, lo, (v) => `דיוק של ${Math.max(0, 100 - Math.round(v * 100))}% בלי משקל`); pick('האצבע המהירה', (p) => p.st.react, lo, (v) => `${(v / 1000).toFixed(3)} שניות`);
 }
 async function podium() {
   const e = epoch, a = ranked(); titles(); Snd.music(null); state('pod', {}, 20000); show('podium', `<h1>ועל הפודיום</h1><div class="steps">${[1, 0, 2].map((k) => (a[k] ? `<div class="stand s${k + 1}"><div class="who">${face(a[k])}<b>${esc(a[k].name)}</b><span dir="ltr">${a[k].pts.toLocaleString('en')}</span></div><div class="block">${k + 1}</div></div>` : '<div class="stand none"></div>')).join('')}</div>`);
