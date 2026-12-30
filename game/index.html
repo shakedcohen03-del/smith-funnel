@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משחקי SmithFit</title>
+<meta name="description" content="תחרות כושר ותזונה חיה: סורקים, נכנסים מהטלפון ומתחרים על המסך הגדול.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="/game/assets/img/icon.png">
+<link rel="preload" href="/game/assets/fonts/karantina-he.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/game/assets/host.css">
+</head>
+<body>
+<main id="view" class="start">
+  <img class="logo" src="/game/assets/img/logo.webp" alt="SmithFit">
+  <div class="txt">
+    <h1>משחקי <span dir="ltr">SMITHFIT</span></h1>
+    <p>תחרות כושר ותזונה למי שנמצא בחדר. 9 משחקים קצרים, כל אחד מהטלפון שלו, ומנצח אחד.</p>
+    <button class="btn" id="resume" type="button" hidden></button>
+    <button class="btn" id="open" type="button">פותחים משחק</button>
+    <p id="err" role="alert"></p>
+    <form id="withcode"><label for="codein">יש לכם קוד מהמסך הגדול?</label><input id="codein" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" dir="ltr" placeholder="1234"><button type="submit">כניסה</button></form>
+  </div>
+</main>
+<footer id="bar">
+  <span class="where"></span>
+  <button id="ppl" type="button">שחקנים</button>
+  <button id="mute" type="button">השתקה</button>
+  <button id="full" type="button">מסך מלא</button>
+  <button id="pause" type="button">השהיה</button>
+  <button id="next" type="button">הבא</button>
+</footer>
+<button id="paused" type="button" hidden>המשחק מושהה. לחצו להמשך</button>
+<div id="net" hidden>מתחברים מחדש...</div>
+<dialog id="who"><h2>שחקנים</h2><div id="wholist"></div></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="/game/assets/qr.js"></script>
+<script src="/game/assets/data.js"></script>
+<script src="/game/assets/audio.js"></script>
+<script src="/game/assets/rt.js"></script>
+<script src="/game/assets/host.js"></script>
+</body>
+</html>
