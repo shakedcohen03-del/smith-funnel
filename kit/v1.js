@@ -5,6 +5,8 @@
 //   <div data-smith-calendar>      the free times of the coming two weeks, read live, and booking one of them
 //   <a data-smith-call>            the phone number that is active right now, with [data-smith-number] and [data-smith-hours]
 // ?preview=KEY (a draft) or data-test on the script: everything works and nothing is saved. ?t=TOKEN: the calendar of someone who already left details.
+// A thank-you page after another form (Rav Messer: "the form details pass with GET to the next page"): name, phone and email arrive in the
+// address of the one who registered, fill the calendar, and leave the address right away. Nothing is stored and nobody is looked up.
 // Everything goes to /api/kit of the site this file came from, and only there.
 (function () {
   if (window.SmithKit) return;
@@ -19,6 +21,34 @@
   const quiet = !!preview || test;
   const PRIVACY = 'https://www.yachadsmith.com/privacy';
   const TOKEN = /^[a-z0-9]{10}$/;
+
+  /* the details that the previous form put in the address of this visitor (owner 31.12). Only the address of this browser is read,
+     so two people who register in the same second each get their own */
+  const AD = /^(utm_[a-z]+|fbclid|gclid|ttclid|ref|t|preview)$/;
+  const mobile = (v, tel) => {
+    if (!/^[\d\s+().-]{9,20}$/.test(v)) return '';
+    const d = v.replace(/\D/g, '').replace(/^0{0,2}972/, '0').replace(/^0+/, '0');
+    return /^05\d{8}$/.test(d) ? d : tel && /^5\d{8}$/.test(d) ? '0' + d : ''; // nine digits can also be an ID number
+  };
+  function arrive() {
+    const got = { name: '', phone: '', email: '' }, first = [], last = [], whole = [];
+    query.forEach((raw, key) => {
+      const v = raw.replace(/\s+/g, ' ').trim();
+      if (!v || AD.test(key)) return;
+      const tel = mobile(v, /phone|tel|mobile|cell|sms|טלפון|נייד/i.test(key));
+      if (!got.phone && tel) got.phone = tel;
+      else if (!got.email && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) got.email = v.slice(0, 120);
+      else if (/name|fname|lname|שם/i.test(key) && !/user|form|page|list|file|site|company|business|campaign|adset|\bad/i.test(key) && /\p{L}{2}/u.test(v) && !/[\d@/<>{}]/.test(v))
+        (/last|lname|family|משפחה/i.test(key) ? last : /first|fname|פרטי/i.test(key) ? first : whole).push(v);
+    });
+    got.name = (whole[0] || [first[0], last[0]].filter(Boolean).join(' ')).slice(0, 80);
+    if (!got.name && !got.phone && !got.email) return got;
+    const keep = new URLSearchParams();
+    query.forEach((v, k) => { if (AD.test(k)) keep.append(k, v); });
+    try { history.replaceState(history.state, '', location.pathname + (keep.size ? '?' + keep : '') + location.hash); } catch { /* a page opened as a file */ }
+    return got;
+  }
+  const guest = arrive();
   // closed = the details were saved but no call is booked from the page (under 18)
   const s = { closed: false, token: TOKEN.test(query.get('t') || '') ? query.get('t') : '', phone: '', pending: null };
   const fire = (name, detail) => document.dispatchEvent(new CustomEvent(name, { detail }));
@@ -96,7 +126,7 @@
     const r = await api('lead', { name: d.name, phone: d.phone, email: d.email, age: d.age, message: d.message, consent: d.consent, answers: d.answers, website: d.website || '', tracking: t });
     if (!r.ok) return { ok: false, error: r.error, message: messageOf(r.error) };
     s.token = r.token || ''; s.phone = d.phone; s.closed = !r.token && !quiet;
-    trackLead(d, eventID);
+    if (!d.passed) trackLead(d, eventID); // passed = already counted where the form was filled
     fire('smith:lead', { page, test: quiet });
     return { ok: true, token: s.token };
   }
@@ -123,6 +153,7 @@
 .sk button[disabled]{opacity:.4;cursor:not-allowed}
 .sk-go{min-height:54px;padding:10px 16px;border:0;border-radius:var(--r);background:var(--a);color:var(--on);font-size:19px;font-weight:800;line-height:1.2}
 .sk-go.sk-on{position:sticky;bottom:calc(12px + var(--sk-bar,0px) + env(safe-area-inset-bottom,0px));z-index:2;box-shadow:0 0 0 6px var(--c)}
+.sk-who{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;font-size:17px}.sk-who .sk-link{padding:0}
 .sk-link{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;font-size:16px}
 .sk-field{display:grid;gap:5px;font-size:16px;font-weight:600}
 .sk-field input{width:100%;min-height:50px;padding:10px 12px;border:1px solid var(--l);border-radius:var(--r);background:transparent;font-size:17px;font-weight:500}
@@ -153,7 +184,7 @@
   /* the calendar */
   const calendars = [];
   function calendar(root) {
-    const c = { days: [], day: '', time: '', booked: null, note: '', busy: false, name: '', phone: '' };
+    const c = { days: [], day: '', time: '', booked: null, note: '', busy: false, name: guest.name, phone: guest.phone, ready: guest.name.length > 1 && !!guest.phone };
     // someone who left details books right away. In a page without a form the calendar asks for name and phone itself
     const known = () => !!s.token || (quiet && c.known);
     const hasForm = () => !!document.querySelector('form[data-smith-lead]');
@@ -172,7 +203,7 @@
       h('button', { class: 'sk-link', type: 'button', on: again }, 'לשנות את השעה'));
     function pickCard() {
       const at = Math.floor(ahead(c.day) / 7), day = c.days.find((d) => d.ymd === c.day);
-      const ask = !known() && !hasForm();
+      const passed = !known() && !hasForm() && c.ready, ask = !known() && !hasForm() && !passed;
       const field = (key, label, extra) => { const i = h('input', { name: key, value: c[key], ...extra }); i.addEventListener('input', () => { c[key] = i.value; }); return h('label', { class: 'sk-field' }, label, i); };
       return h('div', { class: 'sk-card' },
         h('p', { class: 'sk-h' }, root.dataset.title || 'מתי נוח לך שנתקשר?'),
@@ -186,9 +217,10 @@
         h('p', { class: 'sk-k' }, 'באיזו שעה?'),
         h('div', { class: 'sk-times', role: 'group', 'aria-label': 'שעה' }, day.times.map((t) => h('button', { class: 'sk-slot', type: 'button', 'data-h': t, 'aria-pressed': String(t === c.time), on: () => { c.time = t; c.note = ''; paint(`[data-h="${t}"]`); } }, t))),
         ask ? [field('name', 'שם', { autocomplete: 'name', maxlength: 80 }), field('phone', 'טלפון', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', maxlength: 20 })] : [],
+        passed ? h('p', { class: 'sk-who' }, 'קובעים עבור: ', h('b', {}, c.name), ' · ', h('bdi', { dir: 'ltr' }, `${c.phone.slice(0, 3)}-${c.phone.slice(3)}`), h('button', { class: 'sk-link', type: 'button', on: () => { c.ready = false; paint('[name="name"]'); } }, 'לשנות')) : '',
         h('p', { class: 'sk-err', role: 'alert', hidden: !c.note }, c.note),
         h('button', { class: `sk-go${c.time && !ask ? ' sk-on' : ''}`, type: 'button', disabled: !c.time || c.busy, on: go }, c.busy ? 'רגע...' : c.time ? `לקבוע ל${full(c.day, c.time)}` : 'לקבוע את השיחה'),
-        ask ? h('p', { class: 'sk-s' }, 'בלחיצה על הכפתור מאשרים את ', h('a', { href: PRIVACY, target: '_blank', rel: 'noopener' }, 'מדיניות הפרטיות'), '.') : '',
+        ask || passed ? h('p', { class: 'sk-s' }, 'בלחיצה על הכפתור מאשרים את ', h('a', { href: PRIVACY, target: '_blank', rel: 'noopener' }, 'מדיניות הפרטיות'), '.') : '',
         known() && !quiet ? h('p', { class: 'sk-s' }, 'אין שעה שמתאימה? שלחנו לך הודעה בוואטסאפ, ואפשר לענות עליה ולתאם שם.') : '');
     }
     const say = (note) => { c.busy = false; c.note = note; paint(); };
@@ -206,8 +238,8 @@
       }
       c.busy = true; c.note = ''; paint();
       if (!known()) {
-        const r = await lead({ name: c.name, phone: c.phone, answers: [] });
-        if (!r.ok) return say(r.message);
+        const r = await lead({ name: c.name, phone: c.phone, answers: [], ...(guest.phone && mobile(c.phone) === guest.phone ? { email: guest.email, passed: true } : {}) });
+        if (!r.ok) { if (/^invalid_/.test(r.error)) c.ready = false; return say(r.message); }
         if (s.closed) return void (root.hidden = true);
         c.known = true;
       }
@@ -300,6 +332,7 @@
     const box = form.querySelector('[data-smith-error]') || form.appendChild(h('p', { 'data-smith-error': true, role: 'alert', class: 'sk-err' }));
     const say = (t) => { box.textContent = t; box.hidden = !t; };
     say('');
+    for (const k of ['name', 'phone', 'email']) { const el = form.elements[k]; if (el && 'value' in el && !el.value && guest[k]) el.value = guest[k]; }
     let busy = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
