@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#050505">
+<title>לחזור אליך? · סמית</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px 20px; background: #050505; color: #fff; font-family: 'Noto Sans Hebrew', 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; font-size: 17px; line-height: 1.6; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  h1 { font-size: 32px; line-height: 1.15; font-weight: 900; margin: 0 0 10px; text-wrap: balance; }
+  p { color: rgba(255, 255, 255, .72); margin: 0 0 26px; text-wrap: pretty; }
+  button { width: 100%; min-height: 54px; border: 0; border-radius: 16px; background: #46F516; color: #000; font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  a { color: #46F516; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<main aria-live="polite">
+  <h1 id="h">שנחזור אליך?</h1>
+  <p id="p">לחיצה אחת, והצוות של סמית יתקשר לטלפון שכבר השארת אצלנו. השיחה בחינם.</p>
+  <button id="b" type="button">כן, תחזרו אליי</button>
+</main>
+<script>
+  const t = new URLSearchParams(location.search).get('t') || '', $ = (id) => document.getElementById(id);
+  const say = (h, p, again) => { $('h').textContent = h; $('p').textContent = p; $('b').hidden = !again; $('b').style.display = again ? '' : 'none'; };
+  const byMail = 'אפשר גם להשיב למייל של סמית כל דבר, ונחזור אליך.';
+  if (!/^[a-f0-9]{12}$/.test(t)) say('הקישור לא שלם', byMail, false);
+  $('b').addEventListener('click', async () => {
+    $('b').disabled = true; $('b').textContent = 'רגע...';
+    try {
+      const r = await fetch('/api/mail?b=' + t, { method: 'POST' });
+      if (r.ok) return say('קיבלנו, נחזור אליך', 'הצוות של סמית יתקשר אליך בקרוב.', false);
+      if (r.status === 400) return say('הקישור לא מוכר', byMail, false);
+      throw 0;
+    } catch { say('זה לא נשמר', 'כדאי לנסות שוב בעוד רגע. ' + byMail, true); $('b').disabled = false; $('b').textContent = 'לנסות שוב'; }
+  });
+</script>
+</body>
+</html>
