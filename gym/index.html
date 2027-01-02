@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>חדר כושר ברמת גן, הרצל 73 | SmithFit</title>
-<meta name="description" content="SmithFit, חדר כושר ברמת גן ברחוב הרצל 73: שילוב ייחודי של אימונים פונקציונליים, אימוני כוח ואימונים אישיים, ומעבדה מטבולית. קבעו אימון היכרות חינם.">
+<meta name="description" content="SmithFit, חדר כושר ברמת גן ברחוב הרצל 73: שילוב ייחודי של אימונים פונקציונליים, אימוני כוח ואימונים אישיים, ומעבדה מטבולית. פתוחים גם בזמן המלחמה, בקביעת אימון מראש.">
 <link rel="canonical" href="https://gym.smithfit.company/gym">
 <meta name="theme-color" content="#070707">
 <meta property="og:type" content="website">
 <meta property="og:title" content="SmithFit | חדר כושר ברמת גן, הרצל 73">
-<meta property="og:description" content="אימונים פונקציונליים, אימוני כוח ואימונים אישיים. הרצל 73, רמת גן. קבעו אימון היכרות חינם.">
+<meta property="og:description" content="אימונים פונקציונליים, אימוני כוח ואימונים אישיים. הרצל 73, רמת גן. פתוחים גם בזמן המלחמה, בקביעת אימון מראש.">
 <meta property="og:image" content="https://www.yachadsmith.com/gym/assets/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23070707'/%3E%3Ctext x='8' y='46' font-family='Impact,Arial Black,sans-serif' font-size='38' fill='%23F2B33D'%3ES%3C/text%3E%3Ctext x='32' y='46' font-family='Impact,Arial Black,sans-serif' font-size='38' fill='none' stroke='%234CF03A' stroke-width='2'%3EF%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="/gym/assets/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,6 +20,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ExerciseGym", "@id": "https://gym.smithfit.company/gym#gym", "name": "SmithFit", "description": "חדר כושר ברמת גן, הרצל 73: אימונים פונקציונליים, אימוני כוח, אימונים אישיים ומעבדה מטבולית.", "url": "https://gym.smithfit.company/gym", "image": "https://gym.smithfit.company/gym/assets/img/og.jpg", "telephone": "+972-73-741-6666", "address": {"@type": "PostalAddress", "streetAddress": "הרצל 73", "addressLocality": "רמת גן", "addressCountry": "IL"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "06:00", "closes": "21:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "07:00", "closes": "20:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "14:00"}], "sameAs": ["https://www.instagram.com/smithfit.il/"]}</script>
 </head>
 <body>
+<!-- מצב מלחמה (קייטי 2.1.2027, עד סוף המלחמה): התנאים ב-#war, ומה שלא בתוקף מסומן ב-class="off". כדי להחזיר את הדף הרגיל: git revert של הקומיט "מצב מלחמה" -->
 <a class="skip" href="#home">דילוג לתוכן הראשי</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -40,13 +41,14 @@
       </svg>
     </a>
     <nav class="nav" id="nav" aria-label="ניווט ראשי">
+      <a href="#war">תנאים בזמן המלחמה</a>
       <a href="#about">מי אנחנו</a>
       <a href="#why">למה SmithFit</a>
       <a href="#prices">מחירון</a>
       <a href="#lab">מעבדה מטבולית</a>
     </nav>
     <a class="top__tel" href="tel:+972737416666" aria-label="התקשרו אלינו: 073-741-6666"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span dir="ltr">073-741-6666</span></a>
-    <button class="btn btn--gold btn--sm top__cta" type="button" data-open-book>לקביעת אימון היכרות חינם</button>
+    <button class="btn btn--gold btn--sm top__cta" type="button" data-open-book="member">לקביעת אימון למנויים שלנו</button>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="תפריט">
       <span></span><span></span><span></span>
     </button>
@@ -63,11 +65,7 @@
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="hero__in">
       <div class="hero__text">
-        <div class="freefit" aria-label="אנחנו עובדים עם פריפיט">
-          <span class="freefit__top">אנחנו עובדים</span>
-          <span class="freefit__logo" dir="ltr">freefit</span>
-          <span class="freefit__bot">עם פריפיט!</span>
-        </div>
+        <p class="hero__war">פתוחים גם בזמן המלחמה, בקביעה מראש</p>
         <h1 class="hero__title">
           <span class="hero__brand" dir="ltr"><span class="g">SMITH</span><span class="f">FIT</span></span>
           <span class="hero__line">מועדון לאימונים פונקציונליים,</span>
@@ -80,14 +78,51 @@
           <span class="hc hc--fri"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>פתוחים בשישי עד 20:00</span></span>
         </div>
         <div class="hero__ctas">
-          <button class="btn btn--gold btn--lg" type="button" data-open-book>לקביעת אימון היכרות חינם</button>
-          <a class="btn btn--ghost btn--lg" href="#deals">למבצעי החודש</a>
+        <button class="btn btn--gold btn--lg" type="button" data-open-book="member">לקביעת אימון למנויים שלנו</button>
+        <button class="btn btn--ghost btn--lg" type="button" data-open-book="single">אימון חד פעמי ב-70 ₪</button>
         </div>
+        <a class="hero__terms" href="#war">לכל התנאים בזמן המלחמה</a>
       </div>
     </div>
-    <a class="hero__down" href="#deals" aria-label="גללו למטה">
+    <a class="hero__down" href="#war" aria-label="גללו למטה">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </a>
+  </section>
+
+  <!-- התנאים בזמן המלחמה -->
+  <section class="war splat-top" id="war">
+    <div class="wrap">
+      <p class="kicker" dir="ltr" lang="en">WARTIME TERMS</p>
+      <h2 class="h2">התנאים שלנו בזמן המלחמה</h2>
+      <p class="war__lead">המועדון פתוח, ומספר המתאמנים בכל שעה מוגבל לפי הנחיות פיקוד העורף. לכן כל מי שמגיע להתאמן, עם מנוי או לאימון חד פעמי, קובע מראש יום ושעה. התנאים האלה בתוקף עד סוף המלחמה.</p>
+      <div class="war__prices">
+        <article class="wp">
+          <h3>אימון חד פעמי</h3>
+          <p class="wp__num"><span dir="ltr">70</span> ₪</p>
+          <p class="wp__note">בוחרים יום ושעה ביומן</p>
+          <button class="btn btn--gold" type="button" data-open-book="single">לקביעת אימון חד פעמי</button>
+        </article>
+        <article class="wp">
+          <h3>מנוי חודשי</h3>
+          <p class="wp__num"><span dir="ltr">300</span> ₪ לחודש</p>
+          <p class="wp__note">בלי ההנחה של 50% לחודש הראשון</p>
+          <button class="btn btn--line" type="button" data-open-form data-msg="אשמח לפרטים על המנוי החודשי (300 ₪ לחודש)">לפרטים והרשמה</button>
+        </article>
+        <article class="wp">
+          <h3>מנוי שנתי בהתחייבות</h3>
+          <p class="wp__num"><span dir="ltr">200</span> ₪ לחודש</p>
+          <p class="wp__note">בלי שינוי: 12 חודשים + חודש 13 מתנה. מי שלא משלים 12 חודשים מחויב לשלם את ההפרש למחיר המלא.</p>
+          <button class="btn btn--line" type="button" data-open-form data-msg="אשמח לפרטים על המנוי השנתי (200 ₪ לחודש + חודש 13 מתנה)">לפרטים והרשמה</button>
+        </article>
+      </div>
+      <ul class="war__rules">
+        <li><b>קובעים מראש כל אימון.</b> גם מנויים, ביומן שבאתר. שעה מלאה נסגרת לקביעה.</li>
+        <li><b>שעות הפעילות יכולות להשתנות</b> לפי ההנחיות. השעות הפתוחות מופיעות ביומן.</li>
+        <li><b>אין אימון היכרות חינם</b> בזמן המלחמה.</li>
+        <li><b>לא מקבלים</b> קופות חולים, מוביט ופריפיט בזמן המלחמה.</li>
+      </ul>
+      <button class="btn btn--gold btn--lg war__cta" type="button" data-open-book="member">לקביעת אימון למנויים שלנו</button>
+    </div>
   </section>
 
   <!-- מבצעי החודש -->
@@ -95,21 +130,22 @@
     <div class="wrap">
       <p class="kicker" dir="ltr" lang="en">MONTHLY DEALS</p>
       <h2 class="h2">מבצעי חודש <span class="month" data-month>דצמבר</span></h2>
+      <p class="sub">אלה התנאים הרגילים שלנו. מה שמסומן לא בתוקף בזמן המלחמה.</p>
       <div class="deals__grid">
-        <article class="ticket ticket--gold">
+        <article class="ticket ticket--gold is-off">
           <div class="ticket__big"><span class="num" dir="ltr">0₪</span><span class="unit">אימון היכרות</span></div>
           <div class="ticket__body">
             <h3>אימון היכרות ללא עלות</h3>
             <p>בוחרים יום ושעה ובאים להתאמן איתנו. מרגישים את האווירה ומכירים את המועדון, בלי לשלם.</p>
-            <button class="btn btn--gold" type="button" data-open-book>אני רוצה את המבצע</button>
+            <p class="off">לא בתוקף בזמן המלחמה</p>
           </div>
         </article>
-        <article class="ticket ticket--green">
+        <article class="ticket ticket--green is-off">
           <div class="ticket__big"><span class="num" dir="ltr">50%</span><span class="unit">הנחה</span></div>
           <div class="ticket__body">
             <h3>50% הנחה לחודש הראשון</h3>
             <p>מצטרפים למועדון ומשלמים חצי מחיר על החודש הראשון.</p>
-            <button class="btn btn--green" type="button" data-open-form data-msg="אשמח לפרטים על המבצע: 50% הנחה לחודש הראשון">אני רוצה את ההנחה</button>
+            <p class="off">לא בתוקף בזמן המלחמה</p>
           </div>
         </article>
         <article class="ticket ticket--blue ticket--wide">
@@ -121,6 +157,14 @@
             <button class="btn btn--gold" type="button" data-open-form data-msg="אשמח לפרטים על המסלול השנתי: 200 ₪ לחודש + חודש 13 מתנה">אני רוצה את המסלול השנתי</button>
           </div>
         </article>
+      </div>
+      <div class="partner is-off">
+        <div class="freefit" aria-label="אנחנו עובדים עם פריפיט">
+          <span class="freefit__top">אנחנו עובדים</span>
+          <span class="freefit__logo" dir="ltr">freefit</span>
+          <span class="freefit__bot">עם פריפיט!</span>
+        </div>
+        <p class="off">לא בתוקף בזמן המלחמה</p>
       </div>
     </div>
   </section>
@@ -171,7 +215,10 @@
       </div>
       <div class="club__cta">
         <p>בין אם אתם מתאמנים לבד, באימונים אישיים עם מאמן או בליווי אונליין צמוד של סמית', <strong>SmithFit הוא המועדון בשבילכם.</strong></p>
-        <button class="btn btn--gold btn--lg" type="button" data-open-book>לקביעת אימון היכרות חינם</button>
+        <div class="ctas">
+        <button class="btn btn--gold btn--lg" type="button" data-open-book="member">לקביעת אימון למנויים שלנו</button>
+        <button class="btn btn--ghost btn--lg" type="button" data-open-book="single">אימון חד פעמי ב-70 ₪</button>
+        </div>
       </div>
     </div>
   </section>
@@ -273,12 +320,14 @@
           <p class="terms">מי שלא משלים 12 חודשים מחויב לשלם את ההפרש למחיר המלא.</p>
           <button class="btn btn--gold" type="button" data-open-form data-msg="אשמח לפרטים על המנוי השנתי (200 ₪ לחודש + חודש 13 מתנה)">לפרטים והרשמה</button>
         </article>
-        <article class="price">
+        <article class="price is-off">
           <h3>מנוי חודשי</h3>
           <p class="price__note">מנוי חודש בחודשו</p>
           <p class="price__was"><span class="price__was-l">במקום</span> <s dir="ltr">300</s></p>
           <p class="price__num"><span dir="ltr">259</span><small>₪ לחודש</small></p>
-          <button class="btn btn--line" type="button" data-open-form data-msg="אשמח לפרטים על המנוי החודשי">לפרטים והרשמה</button>
+          <p class="off">לא בתוקף בזמן המלחמה</p>
+          <p class="price__now">המחיר עכשיו: <b>300 ₪ לחודש</b></p>
+          <button class="btn btn--line" type="button" data-open-form data-msg="אשמח לפרטים על המנוי החודשי (300 ₪ לחודש)">לפרטים והרשמה</button>
         </article>
         <article class="price">
           <h3>אימון אישי בודד</h3>
@@ -302,12 +351,14 @@
           <p class="price__num"><span dir="ltr">799</span><small>₪</small></p>
           <button class="btn btn--line" type="button" data-open-form data-msg="אשמח לפרטים על תוכנית אימונים ותפריט תזונה מותאמים אישית">לפרטים והרשמה</button>
         </article>
-        <article class="price">
+        <article class="price is-off">
           <h3>כניסה חד פעמית</h3>
           <p class="price__note">לאימון בודד במועדון</p>
           <p class="price__was"><span class="price__was-l">במקום</span> <s dir="ltr">70</s></p>
           <p class="price__num"><span dir="ltr">50</span><small>₪</small></p>
-          <button class="btn btn--line" type="button" data-open-form data-msg="אשמח לפרטים על כניסה חד פעמית">לפרטים והרשמה</button>
+          <p class="off">לא בתוקף בזמן המלחמה</p>
+          <p class="price__now">המחיר עכשיו: <b>70 ₪</b></p>
+          <button class="btn btn--line" type="button" data-open-book="single">לקביעת אימון חד פעמי</button>
         </article>
       </div>
       <p class="prices__foot">לא בטוחים מה כולל האבחון הפונקציונלי ובדיקת הרכב הגוף? <a href="#lab">כל ההסבר נמצא במעבדה המטבולית</a>.</p>
@@ -334,7 +385,7 @@
         <p>אנו שואפים להיות בקדמת הטכנולוגיה עם חיבור לתחום הדרכה ואימונים פונקציונליים מבוססים מידע אישי.</p>
       </div>
       <div class="lab__ctas">
-        <button class="btn btn--gold btn--lg" type="button" data-open-book>לקביעת אימון היכרות חינם</button>
+        <button class="btn btn--gold btn--lg" type="button" data-open-book="member">לקביעת אימון למנויים שלנו</button>
         <button class="btn btn--ghost btn--lg" type="button" data-open-form data-msg="אשמח לקבוע אבחון פונקציונלי + בדיקת הרכב גוף">אבחון + הרכב גוף ב-250 ₪</button>
       </div>
     </div>
@@ -344,35 +395,48 @@
   <section class="final splat-top">
     <div class="wrap final__in">
       <h2 class="h2">מוכנים להתחיל?</h2>
-      <p>בואו להכיר את המועדון באימון היכרות חינם. בוחרים יום ושעה, ואנחנו מחכים לכם.</p>
-      <button class="btn btn--gold btn--lg" type="button" data-open-book>לקביעת אימון היכרות חינם</button>
+      <p>בוחרים יום ושעה ביומן, ואנחנו מחכים לכם.</p>
+      <div class="ctas">
+        <button class="btn btn--gold btn--lg" type="button" data-open-book="member">לקביעת אימון למנויים שלנו</button>
+        <button class="btn btn--ghost btn--lg" type="button" data-open-book="single">אימון חד פעמי ב-70 ₪</button>
+      </div>
     </div>
   </section>
 </main>
 
-<!-- קביעת אימון היכרות: יומן עם יום ושעה (/gym/book). השעות: OPEN ב-assets/gym.js -->
+<!-- קביעת אימון: יומן עם יום ושעה (/gym/book). השעות הפנויות מגיעות מה-CRM (GET /api/gym), ובלי תשובה ממנו לפי OPEN ב-assets/gym.js -->
 <main id="book" class="book" tabindex="-1" hidden>
   <div class="wrap book__in">
     <div class="book__head">
-      <p class="kicker" dir="ltr" lang="en">FREE TRIAL</p>
-      <h1 class="h2" tabindex="-1">קביעת אימון היכרות חינם</h1>
-      <p class="book__lead">בחרו יום ושעה שנוחים לכם, ואנחנו מחכים לכם <span style="white-space:nowrap">ב-SmithFit</span>, הרצל 73, רמת גן</p>
+      <p class="kicker" dir="ltr" lang="en">BOOK A WORKOUT</p>
+      <h1 class="h2" tabindex="-1">קביעת אימון</h1>
+      <p class="book__lead">בזמן המלחמה קובעים מראש כל אימון, ומספר המקומות בכל שעה מוגבל. <span style="white-space:nowrap">SmithFit</span>, הרצל 73, רמת גן</p>
     </div>
     <form class="book__card" id="bookForm" novalidate>
-      <section class="book__step" aria-labelledby="book-day">
-        <h2 id="book-day"><b>1</b> באיזה יום? <span class="book__month" data-book-month></span></h2>
+      <section class="book__step" aria-labelledby="book-kind">
+        <h2 id="book-kind"><b>1</b> איך מגיעים?</h2>
+        <div class="kinds">
+          <button class="slot kind" type="button" data-kind="member" aria-pressed="false"><b>יש לי מנוי</b><small>מנויים של SmithFit</small></button>
+          <button class="slot kind" type="button" data-kind="single" aria-pressed="false"><b>אימון חד פעמי</b><small>70 ₪</small></button>
+        </div>
+      </section>
+      <section class="book__step" id="bookDay" aria-labelledby="book-day" hidden>
+        <h2 id="book-day"><b>2</b> באיזה יום? <span class="book__month" data-book-month></span></h2>
         <div class="cal" id="bookDays"></div>
+        <p class="book__taken" id="bookTaken" role="alert" hidden></p>
       </section>
       <section class="book__step" id="bookHours" aria-labelledby="book-hour" hidden>
-        <h2 id="book-hour"><b>2</b> באיזו שעה? <span class="book__month" data-book-day></span></h2>
+        <h2 id="book-hour"><b>3</b> באיזו שעה? <span class="book__month" data-book-day></span></h2>
         <div id="bookSlots"></div>
+        <p class="book__full" id="bookFull" hidden>שעה עם קו היא שעה מלאה או סגורה</p>
       </section>
       <section class="book__step" id="bookDetails" aria-labelledby="book-who" hidden>
-        <h2 id="book-who"><b>3</b> על שם מי?</h2>
+        <h2 id="book-who"><b>4</b> על שם מי?</h2>
         <div class="book__fields">
           <label class="field"><span>שם</span><input name="name" type="text" autocomplete="name" maxlength="80" required></label>
           <label class="field"><span>מס טלפון</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" required></label>
         </div>
+        <p class="book__member" id="bookMember" hidden>כדאי לרשום את הטלפון שמופיע במנוי</p>
         <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="form__err" role="alert" hidden></p>
         <button class="btn btn--gold btn--lg btn--block" type="submit">לקבוע את האימון</button>
@@ -392,12 +456,12 @@
       <p class="thanks__lead" data-thanks-lead>קיבלנו את פנייתך, נחזור אליך בהקדם עם כל המידע</p>
     </div>
 
-    <section class="visit" id="visitDone" aria-label="פרטי אימון ההיכרות" hidden>
+    <section class="visit" id="visitDone" aria-label="פרטי האימון" hidden>
       <p class="visit__when" data-visit-when></p>
       <p class="visit__where">SmithFit, הרצל 73, רמת גן. הכניסה מתחת לרחוב, בקומת מרתף</p>
       <ul class="visit__list">
         <li><b>להביא:</b> בגדי ספורט נוחים, נעלי ספורט, מגבת ובקבוק מים</li>
-        <li><b>במקום:</b> לפני האימון ממלאים הצהרת בריאות</li>
+        <li data-visit-single><b>במקום:</b> לפני האימון ממלאים הצהרת בריאות</li>
         <li><b>לשנות או לבטל:</b> עונים להודעה שקיבלתם מאיתנו בוואטסאפ</li>
       </ul>
       <a class="btn btn--ghost" href="https://waze.com/ul?q=%D7%94%D7%A8%D7%A6%D7%9C%2073%20%D7%A8%D7%9E%D7%AA%20%D7%92%D7%9F&amp;navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze</a>
@@ -492,7 +556,8 @@
 </footer>
 
 <div class="mobile-cta" aria-hidden="false">
-  <button class="btn btn--gold btn--block" type="button" data-open-book>לקביעת אימון היכרות חינם</button>
+  <button class="btn btn--gold" type="button" data-open-book="member">לקביעת אימון<br>למנויים שלנו</button>
+  <button class="btn btn--dark" type="button" data-open-book="single">אימון חד פעמי<br>ב-70 ₪</button>
   <a class="mc mc--tel" href="tel:+972737416666" aria-label="התקשרו: 073-741-6666"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
   <a class="mc mc--wa" href="https://wa.me/972526257971" target="_blank" rel="noopener" aria-label="וואטסאפ: 052-625-7971"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 0 0-7.6 13.2L3.2 20.8l4.5-1.2A8.8 8.8 0 1 0 12 3.2z"/><path class="fill" d="M9.1 8.1c.2-.4.4-.4.6-.4h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.3.6.8 1.2 1.3 1.6.6.5 1.1.7 1.5.9.2.1.4 0 .5-.1l.6-.8c.2-.2.3-.2.6-.1l1.6.8c.2.1.4.2.4.4 0 .5-.1 1.1-.6 1.5-.5.4-1.3.7-2 .6-1-.1-2.6-.7-3.9-1.9-1.4-1.2-2.2-2.7-2.4-3.5-.2-.9.1-1.8.7-2.3z"/></svg></a>
 </div>

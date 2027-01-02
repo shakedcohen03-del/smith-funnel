@@ -578,3 +578,51 @@ html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animati
   .hours__part { padding-top: 0; }
   .hours__list { grid-template-columns: repeat(4, 1fr); gap: 7px; }
 }
+
+/* ---------- wartime terms (2.1.2027, until the war ends) ---------- */
+.hero__war { display: inline-block; margin: 0 0 20px; padding: 8px 18px; border-radius: 999px; background: var(--green); color: #061a03; font-weight: 900; font-size: 18px; line-height: 1.3; }
+.hero__terms { display: inline-block; margin-top: 18px; color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.hero__terms:hover { color: var(--gold); }
+.war { background: var(--bg); padding: 110px 0 70px; }
+.war__lead { margin: 0 0 28px; max-width: 820px; color: #e6e6e6; font-size: 19px; }
+.war__prices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.wp { display: flex; flex-direction: column; padding: 24px 22px 22px; background: var(--card); border-radius: var(--r); box-shadow: inset 0 0 0 2px var(--gold); }
+.wp h3 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1.3; }
+.wp__num { margin: 10px 0 6px; font-weight: 800; font-size: 19px; }
+.wp__num span { margin-inline-end: 2px; font-family: var(--display); font-weight: 400; font-size: 60px; line-height: 1; color: var(--gold); }
+.wp__note { margin: 0 0 18px; color: #d2d2d2; font-size: 16px; line-height: 1.5; }
+.wp .btn { margin-top: auto; }
+.war__rules { display: grid; gap: 10px; margin: 26px 0 30px; padding: 0; list-style: none; font-size: 18px; color: #e6e6e6; }
+.war__rules li { position: relative; padding-inline-start: 22px; }
+.war__rules li::before { content: ""; position: absolute; inset-inline-start: 0; top: .62em; width: 10px; height: 10px; border-radius: 50%; background: var(--green); }
+.war__rules b { color: #fff; }
+.ctas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.deals .sub { margin: 0; color: var(--muted); }
+.off { align-self: flex-start; margin: 0 !important; padding: 6px 14px; border-radius: 8px; background: #fff; color: #0b0b0b !important; font-weight: 900; font-size: 15px; line-height: 1.3; }
+.is-off :is(.ticket__big, h3, .price__note, .price__was, .price__num, .freefit), .ticket.is-off .ticket__body p:not(.off) { opacity: .5; }
+.price.is-off .price__num span { text-decoration: line-through; text-decoration-thickness: 3px; }
+.price__now { margin: 12px 0 16px; font-size: 16.5px; }
+.price__now b { color: var(--gold); }
+.partner { display: flex; align-items: center; gap: 18px; margin-top: 22px; }
+.partner .freefit { margin: 0; }
+.partner .off { align-self: center; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 72px; padding: 10px 6px; line-height: 1.25; }
+.kind small { font-size: 14px; font-weight: 700; opacity: .8; }
+#bookSlots .slot[disabled] { text-decoration: line-through; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); color: #8b8b8b; }
+.book__full, .book__member { margin: 12px 0 0; color: var(--muted); font-size: 15px; }
+.book__member { margin: -4px 0 14px; }
+.book__taken { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255, 90, 90, .12); color: #ffb3b3; font-weight: 700; font-size: 15px; }
+.btn--dark { background: #1c1c1c; color: #fff; box-shadow: inset 0 0 0 2px var(--gold); }
+html.a11y-contrast body :where(.war, .wp) { background: #000 !important; }
+@media (max-width: 1080px) and (min-width: 821px) { .top__in { gap: 12px; } .nav a { padding: 8px 6px; font-size: 15px; } }
+@media (max-width: 820px) {
+  .hero__war { font-size: 16px; }
+  .war { padding: 84px 0 56px; }
+  .war__lead, .war__rules { font-size: 17px; }
+  .war__prices { grid-template-columns: 1fr; gap: 12px; }
+  .wp { padding: 18px 18px 20px; }
+  .wp__num span { font-size: 50px; }
+  .war__cta, .ctas, .ctas .btn { width: 100%; }
+  .mobile-cta .btn { min-height: 54px; padding: 6px 8px; font-size: 15px; line-height: 1.2; }
+}

@@ -1,11 +1,11 @@
-// SmithFit gym page: monthly deals name, menu, gallery, lead popup, intro training calendar (/gym/book), thank-you view with
+// SmithFit gym page: monthly deals name, menu, gallery, lead popup, booking calendar (/gym/book), thank-you view with
 // the online coaching offer.
 // Name and phone from the first form live only in memory (no storage), so a reload of /gym/thanks shows empty fields.
 (() => {
   const SUPPORT_EMAIL = 'support@smithfit.company'; // Cloudflare Email Routing forwards it to the owner's inbox
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const mem = { name: '', phone: '', visit: '' };
+  const mem = { name: '', phone: '', visit: '', kind: '' };
 
   // ---- deals of the month: from the 28th the next month's name shows (the deals stay the same every month)
   const now = new Date();
@@ -70,7 +70,7 @@
     invalid_name: 'נא למלא שם (לפחות 2 אותיות)',
     invalid_phone: 'מספר הטלפון לא תקין. נא לרשום מספר נייד, למשל 050-1234567',
     rate_limited: 'יותר מדי ניסיונות. נסו שוב בעוד דקה',
-    invalid_slot: 'השעה הזו כבר לא פתוחה לקביעה. נא לבחור שעה אחרת',
+    invalid_slot: 'השעה הזו התמלאה או נסגרה. נא לבחור שעה אחרת',
   };
   const showErr = (form, code) => {
     const box = $('.form__err', form);
@@ -100,6 +100,16 @@
       const body = await res.json().catch(() => ({}));
       if (res.ok && body.ok) return { name, phone };
       showErr(form, res.status === 429 ? 'rate_limited' : body.error || 'failed');
+      if (body.error === 'invalid_slot') {
+        // the hour is released, so the step with the form closes: the message moves up, next to the days
+        pick.hour = null;
+        await loadSlots();
+        paintDays();
+        const box = $('#bookTaken');
+        box.textContent = ERRORS.invalid_slot;
+        box.hidden = false;
+        box.scrollIntoView({ block: 'center' });
+      }
     } catch {
       showErr(form, 'failed');
     } finally {
@@ -127,7 +137,8 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-open-book]')) { e.preventDefault(); closeMenu(); showBook(true); return; }
+    const booker = e.target.closest('[data-open-book]');
+    if (booker) { e.preventDefault(); closeMenu(); pick.kind = booker.dataset.openBook || null; showBook(true); return; }
     const opener = e.target.closest('[data-open-form]');
     if (opener) { e.preventDefault(); closeMenu(); openModal(opener.dataset.msg || ''); return; }
     if (e.target.closest('[data-close]')) closeModal();
@@ -168,17 +179,22 @@
 
   function showBook(push) {
     show(book);
+    // gym.smithfit.company/members, the link the team sends to members, opens with the membership already chosen
+    const asked = new URLSearchParams(location.search).get('kind');
+    if (!pick.kind && (asked === 'member' || asked === 'single')) pick.kind = asked;
     paintDays();
+    loadSlots();
     if (push) history.pushState({ v: 'book' }, '', `${base}/book${location.search}`);
     scrollTo({ top: 0, behavior: 'instant' });
     if (push) $('#book h1').focus({ preventScroll: true });
-    document.title = 'קביעת אימון היכרות חינם | SmithFit';
+    document.title = 'קביעת אימון | SmithFit';
   }
   function showThanks(push) {
     show(thanks);
     $('#visitDone').hidden = !mem.visit;
     $('[data-visit-when]').textContent = mem.visit;
-    $('[data-thanks-lead]').textContent = mem.visit ? 'אימון ההיכרות שלך נקבע. האישור נשלח אליך בוואטסאפ' : 'קיבלנו את פנייתך, נחזור אליך בהקדם עם כל המידע';
+    $('[data-visit-single]').hidden = mem.kind === 'member'; // members filled the health form when they joined
+    $('[data-thanks-lead]').textContent = mem.visit ? 'האימון שלך נקבע. האישור נשלח אליך בוואטסאפ' : 'קיבלנו את פנייתך, נחזור אליך בהקדם עם כל המידע';
     const first = mem.name.split(/\s+/)[0];
     $('[data-thanks-name]').textContent = first ? ` ${first}` : '';
     coachForm.name.value = mem.name;
@@ -195,13 +211,25 @@
   }
   $$('[data-home]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); showHome(true); scrollTo({ top: 0, behavior: 'instant' }); }));
 
-  // ---- intro training calendar (/gym/book): every opening hour can be booked, the last one an hour before closing.
-  // The CRM checks the same hours (src/lib/gym-visits-spec.ts), and the gym bot's prompt states them too.
+  // ---- booking calendar (/gym/book): members and single trainings book ahead (wartime, 2.1.2027). The free and full hours come
+  // from the CRM, where the team closes hours and sets the places. Without its answer: every opening hour, the last one an hour
+  // before closing, and the CRM refuses a full one. Same hours in src/lib/gym-visits-spec.ts and in the gym bot's prompt.
   const OPEN = [[6, 20], [6, 20], [6, 20], [6, 20], [6, 20], [7, 19], [9, 13]]; // first and last start hour, Sunday first
   const DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
   const MONTHS = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   const bookForm = $('#bookForm');
-  const pick = { day: null, hour: null };
+  const pick = { kind: null, day: null, hour: null };
+  let live = null; // Map ymd -> { free, full }
+  async function loadSlots() {
+    try {
+      const res = await fetch('/api/gym', { cache: 'no-store' });
+      const body = await res.json();
+      if (!res.ok || !body.days) return;
+      live = new Map(body.days.map((d) => [d.ymd, d]));
+      if (!book.hidden) paintDays();
+    } catch { /* the fallback hours stay */ }
+  }
+  setInterval(() => { if (!book.hidden && !document.hidden) loadSlots(); }, 60_000);
   const hh = (h) => `${String(h).padStart(2, '0')}:00`;
   // the next 14 days in Israel, whatever the visitor's own time zone is
   function nextDays() {
@@ -211,18 +239,24 @@
       const d = new Date(Date.UTC(p.year, p.month - 1, p.day + i));
       const [from, to] = OPEN[d.getUTCDay()];
       const hours = [];
-      for (let h = from; h <= to; h++) if (i || h * 60 >= minNow + 60) hours.push(h);
-      return { ymd: d.toISOString().slice(0, 10), dow: d.getUTCDay(), date: d.getUTCDate(), month: d.getUTCMonth(), hours };
+      const ymd = d.toISOString().slice(0, 10), real = live?.get(ymd);
+      for (let h = from; h <= to; h++) if ((i || h * 60 >= minNow + 30) && (!real || real.free.includes(h))) hours.push(h);
+      const full = (real?.full || []).filter((h) => i || h * 60 >= minNow + 30);
+      return { ymd, dow: d.getUTCDay(), date: d.getUTCDate(), month: d.getUTCMonth(), hours, full };
     });
   }
   const dayName = (d) => `יום ${DAYS[d.dow]} ${d.date}.${d.month + 1}`;
   function paintDays() {
     const days = nextDays();
-    if (pick.day) pick.day = days.find((d) => d.ymd === pick.day.ymd && d.hours.includes(pick.hour ?? d.hours[0])) || null;
+    $$('[data-kind]', bookForm).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === pick.kind)));
+    $('#bookDay').hidden = !pick.kind;
+    $('#bookMember').hidden = pick.kind !== 'member';
+    if (pick.day) pick.day = days.find((d) => d.ymd === pick.day.ymd && d.hours.length) || null;
+    if (pick.day && !pick.day.hours.includes(pick.hour)) pick.hour = null; // filled up while the page was open
     $('[data-book-month]').textContent = [...new Set(days.map((d) => MONTHS[d.month]))].join(' / ');
     $('#bookDays').innerHTML = DAYS.map((d) => `<span class="cal__name" aria-hidden="true">${d === 'שבת' ? 'ש' : d === 'שישי' ? 'ו' : 'אבגדה'[DAYS.indexOf(d)]}'</span>`).join('')
       + '<i></i>'.repeat(days[0].dow)
-      + days.map((d, i) => `<button class="slot slot--day" type="button" data-day="${i}" aria-label="${dayName(d)}" aria-pressed="${pick.day?.ymd === d.ymd}"${d.hours.length ? '' : ' disabled'}>${d.date}${i ? '' : '<small>היום</small>'}</button>`).join('');
+      + days.map((d, i) => `<button class="slot slot--day" type="button" data-day="${i}" aria-label="${dayName(d)}${d.hours.length ? '' : ', אין מקום'}" aria-pressed="${pick.day?.ymd === d.ymd}"${d.hours.length ? '' : ' disabled'}>${d.date}${i ? '' : '<small>היום</small>'}</button>`).join('');
     $$('[data-day]', bookForm).forEach((b) => b.addEventListener('click', () => {
       pick.day = days[+b.dataset.day];
       if (!pick.day.hours.includes(pick.hour)) pick.hour = null;
@@ -232,17 +266,20 @@
     }));
     paintHours();
   }
+  $$('[data-kind]', bookForm).forEach((b) => b.addEventListener('click', () => { pick.kind = b.dataset.kind; paintDays(); reveal($('#bookDay')); }));
   function paintHours() {
     const d = pick.day;
-    $('#bookHours').hidden = !d;
-    $('#bookDetails').hidden = !d || pick.hour === null;
+    $('#bookHours').hidden = !d || !pick.kind;
+    $('#bookDetails').hidden = !d || !pick.kind || pick.hour === null;
     $('button[type="submit"]', bookForm).textContent = d && pick.hour !== null ? `לקבוע ל${dayName(d)} בשעה ${hh(pick.hour)}` : 'לקבוע את האימון';
     if (!d) return;
     $('[data-book-day]').textContent = dayName(d);
-    const parts = [['בוקר', 0, 11], ['צהריים', 12, 16], ['ערב', 17, 23]].map(([t, a, b]) => [t, d.hours.filter((h) => h >= a && h <= b)]).filter(([, l]) => l.length);
-    $('#bookSlots').innerHTML = parts.map(([t, l]) => `<div class="hours"><span class="hours__part">${t}</span><div class="hours__list">${l.map((h) => `<button class="slot" type="button" data-hour="${h}" aria-pressed="${pick.hour === h}">${hh(h)}</button>`).join('')}</div></div>`).join('');
+    const parts = [['בוקר', 0, 11], ['צהריים', 12, 16], ['ערב', 17, 23]].map(([t, a, b]) => [t, [...d.hours, ...d.full].filter((h) => h >= a && h <= b).sort((x, y) => x - y)]).filter(([, l]) => l.length);
+    $('#bookSlots').innerHTML = parts.map(([t, l]) => `<div class="hours"><span class="hours__part">${t}</span><div class="hours__list">${l.map((h) => `<button class="slot" type="button" data-hour="${h}" aria-pressed="${pick.hour === h}"${d.hours.includes(h) ? '' : ` disabled aria-label="${hh(h)}, אין מקום"`}>${hh(h)}</button>`).join('')}</div></div>`).join('');
+    $('#bookFull').hidden = !d.full.length;
     $$('[data-hour]', bookForm).forEach((b) => b.addEventListener('click', () => {
       pick.hour = +b.dataset.hour;
+      $('#bookTaken').hidden = true;
       showErr(bookForm, null);
       paintHours();
       $(`[data-hour="${pick.hour}"]`, bookForm).focus({ preventScroll: true });
@@ -254,12 +291,13 @@
 
   bookForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!pick.day || pick.hour === null) return;
+    if (!pick.kind || !pick.day || pick.hour === null) return;
+    const kind = pick.kind;
     const label = `${dayName(pick.day)} בשעה ${hh(pick.hour)}`;
-    const ok = await send(bookForm, 'gym', { visit_date: pick.day.ymd, visit_time: hh(pick.hour) });
+    const ok = await send(bookForm, 'gym', { kind, visit_date: pick.day.ymd, visit_time: hh(pick.hour) });
     if (!ok) return;
-    Object.assign(mem, ok, { visit: label });
-    Object.assign(pick, { day: null, hour: null });
+    Object.assign(mem, ok, { visit: label, kind });
+    Object.assign(pick, { kind: null, day: null, hour: null });
     bookForm.reset();
     showThanks(true);
   });

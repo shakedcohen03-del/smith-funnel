@@ -87,6 +87,28 @@
       "permanent": true
     },
     {
+      "source": "/members",
+      "has": [
+        {
+          "type": "host",
+          "value": "gym.smithfit.company"
+        }
+      ],
+      "destination": "/gym/book?kind=member",
+      "permanent": false
+    },
+    {
+      "source": "/book",
+      "has": [
+        {
+          "type": "host",
+          "value": "gym.smithfit.company"
+        }
+      ],
+      "destination": "/gym/book",
+      "permanent": false
+    },
+    {
       "source": "/",
       "has": [
         {
